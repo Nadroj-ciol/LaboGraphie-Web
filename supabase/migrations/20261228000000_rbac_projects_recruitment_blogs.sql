@@ -434,21 +434,33 @@ VALUES
 ),
 (
   'digitalisation-laboratoires-sante-retour-experience-lims-open-source',
-  'Digitalisation des laboratoires et de la santé : retour d''expérience autour des LIMS open-source',
-  'Comment adapter un système de gestion d''informations de laboratoire (LIMS) aux réalités du terrain : traçabilité des échantillons, connexion instable et ergonomie pour les biologistes.',
-  '<p>Dans le secteur de la santé et de la recherche biomédicale, la fiabilité des données ne tolère aucune approximation. Un résultat perdu, un tube mal étiqueté ou un délai de transmission trop long a un impact direct sur la prise en charge des patients.</p>
+  'Digitalisation des laboratoires et biobanques : retour d''expérience sur Baobab RSD (LIMS v2.0)',
+  'Comment nous concevons Baobab RSD pour l''ONG RSD Institute : conformité ISO 20387, traçabilité intégrale des cryotubes, mode Scan Gants sur paillasse, mapping REDCap et contrôle d''accès RBAC.',
+  '<p>Dans le secteur de la santé, des biobanques et de la recherche biomédicale, la fiabilité des données ne tolère aucune approximation. Un cryotube mal localisé, un cycle gel/dégel non tracé ou une erreur de distribution a un impact direct sur la qualité des travaux cliniques.</p>
 
-<h2>Pourquoi les solutions open-source comme Baobab LIMS séduisent les ONG et laboratoires</h2>
-<p>Les licences propriétaires coûtent souvent cher à maintenir sur la durée et enferment les structures dans des formats rigides. Partir d''une base open-source éprouvée permet de conserver la maîtrise des données, d''adapter les formulaires aux protocoles locaux et de faire évoluer l''outil sans dépendance éditeur.</p>
+<p>C''est dans cette optique que notre équipe (notamment NDE Jordan Loïc et TOUNKO Mélanie) développe actuellement <strong>Baobab RSD (v2.0)</strong>, une version modernisée et sur mesure de Baobab LIMS pensée pour les réalités opérationnelles de l''ONG <strong>RSD Institute</strong>.</p>
 
-<h2>Les 3 défis majeurs que nous rencontrons sur le terrain</h2>
+<figure class="my-8">
+  <img src="https://labographie-web.vercel.app/blog/baobab-rsd-dashboard.webp" alt="Tableau de bord Baobab Biobanque RSD : supervision des congélateurs, cryoboxes et taux d''occupation" class="rounded-2xl w-full object-cover shadow-md border border-border" />
+  <figcaption class="text-sm text-center text-muted-foreground mt-3">Vue d''ensemble de Baobab Biobanque RSD : supervision des congélateurs, inventaire des cryoboxes, taux d''occupation et accès rapide au Mode Scan Gants.</figcaption>
+</figure>
+
+<h2>Pourquoi partir d''une approche open-source maîtrisée ?</h2>
+<p>Les licences propriétaires coûtent souvent cher à maintenir sur la durée et enferment les biobanques dans des schémas rigides. Construire une architecture maîtrisée autour d''une base LIMS éprouvée permet à la structure de garder le contrôle total de ses données, de respecter la norme <strong>ISO 20387</strong> et d''interconnecter l''outil avec des standards de recherche comme <strong>REDCap</strong>.</p>
+
+<h2>Les choix d''ingénierie qui font la différence sur la paillasse</h2>
 <ul>
-  <li><strong>La résilience face aux coupures réseau</strong> : une application de laboratoire doit rester fluide même lorsque la connexion internet fluctue, avec des mécanismes de sauvegarde locale et de synchronisation fiable.</li>
-  <li><strong>La vitesse de saisie au quotidien</strong> : un technicien qui traite des dizaines d''échantillons par matinée a besoin d''interfaces épurées, compatibles avec les lecteurs de codes-barres et sans clics superflus.</li>
-  <li><strong>La sécurité et la traçabilité (audit trail)</strong> : chaque modification de résultat doit être horodatée et attribuée à un compte nominatif précis.</li>
+  <li><strong>Double confirmation physique & Mode Scan Gants</strong> : sur la paillasse, les techniciens travaillent avec des gants. L''interface propose un mode dédié permettant de scanner successivement le cryotube et la cryobox (gabarits 9x9, 10x10 ou 96 puits) pour garantir zéro erreur de rangement et empêcher toute double distribution.</li>
+  <li><strong>Contrôle automatique des cycles gel/dégel</strong> : chaque sortie et remise en congélateur est enregistrée avec son horodatage, assurant une traçabilité complète du cycle de vie de chaque échantillon.</li>
+  <li><strong>Sécurité clinique & Matrice RBAC</strong> : accès strictement réservé au personnel habilité, sessions signées, protection anti brute-force et permissions granulaires par rôle.</li>
 </ul>
 
-<p>C''est exactement cette approche pragmatique qui guide nos développements actuels dans la santé digitale : partir des contraintes réelles des utilisateurs pour livrer des logiciels robustes et durables.</p>',
+<figure class="my-8">
+  <img src="https://labographie-web.vercel.app/blog/baobab-rsd-login.webp" alt="Portail de connexion sécurisé Baobab LIMS Biobanque RSD v2.0 conforme ISO 20387" class="rounded-2xl w-full object-cover shadow-md border border-border" />
+  <figcaption class="text-sm text-center text-muted-foreground mt-3">Portail d''authentification sécurisé Baobab LIMS v2.0 : sessions signées, protection anti brute-force et gouvernance RBAC.</figcaption>
+</figure>
+
+<p>C''est cette approche pragmatique qui guide nos développements dans la santé digitale : écouter les biologistes et techniciens de terrain pour livrer des plateformes rapides, fiables et durables.</p>',
   'https://labographie-web.vercel.app/blog/tech-lims-sante-2026.jpg',
   'Ingénierie Logicielle',
   '5 min de lecture',
