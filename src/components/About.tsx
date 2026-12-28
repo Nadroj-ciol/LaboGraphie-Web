@@ -42,11 +42,11 @@ const About = () => {
         <FadeIn>
           <div className="relative">
             <div className="rounded-3xl overflow-hidden">
-              <img src={plumberTeam} alt="Équipe LaboGraphie" className="w-full h-auto object-cover" />
+              <img loading="lazy" decoding="async" src={plumberTeam} alt="Équipe LaboGraphie" className="w-full h-auto object-cover" />
             </div>
             {/* Experience Badge */}
             <div className="absolute -bottom-12 w-[240px] h-[240px] -right-12 overflow-hidden rounded-xl text-white">
-              <img src={plumberTeam1} alt="Équipe LaboGraphie" className="h-full object-cover " />
+              <img loading="lazy" decoding="async" src={plumberTeam1} alt="Équipe LaboGraphie" className="h-full object-cover " />
             </div>
           </div>
         </FadeIn>

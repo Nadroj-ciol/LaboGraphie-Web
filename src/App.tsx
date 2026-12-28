@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { AuthProvider } from "./hooks/useAuth";
 import ScrollToTop from "./components/ScrollToTop";
 import OfflineIndicator from "./components/OfflineIndicator";
 import FloatingWhatsApp from "./components/FloatingWhatsApp";
@@ -73,7 +74,8 @@ const App = () => (
   <ErrorBoundary>
     <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="labographie-theme">
       <QueryClientProvider client={queryClient}>
-        <TooltipProvider>
+        <AuthProvider>
+          <TooltipProvider>
           <Sonner />
           <OfflineIndicator />
           <BrowserRouter>
@@ -132,6 +134,7 @@ const App = () => (
             </div>
           </BrowserRouter>
         </TooltipProvider>
+        </AuthProvider>
       </QueryClientProvider>
     </ThemeProvider>
   </ErrorBoundary>
