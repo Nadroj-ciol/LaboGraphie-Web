@@ -16,6 +16,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
+import { useAuth } from "@/hooks/useAuth";
 import { useDeleteServiceInquiry, useServiceInquiries, useUpdateServiceInquiry } from "@/hooks/useServiceInquiries";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
@@ -49,6 +50,8 @@ const getStatusBadge = (status: string) => {
 };
 
 export default function DashboardServiceInquiries() {
+    const { hasPermission } = useAuth();
+    const canWrite = hasPermission("inquiries_write");
     const { data: inquiries, isLoading } = useServiceInquiries();
     const updateInquiry = useUpdateServiceInquiry();
     const deleteInquiry = useDeleteServiceInquiry();
@@ -150,48 +153,55 @@ export default function DashboardServiceInquiries() {
                                                 </span>
                                             </TableCell>
                                             <TableCell>
-                                                <Select
-                                                    value={inquiry.status}
-                                                    onValueChange={(value) => handleStatusChange(inquiry.id, value)}
-                                                >
-                                                    <SelectTrigger className="w-[130px]">
-                                                        <SelectValue />
-                                                    </SelectTrigger>
-                                                    <SelectContent>
-                                                        <SelectItem value="new">Nouveau</SelectItem>
-                                                        <SelectItem value="contacted">Contacté</SelectItem>
-                                                        <SelectItem value="resolved">Résolu</SelectItem>
-                                                        <SelectItem value="closed">Fermé</SelectItem>
-                                                    </SelectContent>
-                                                </Select>
+                                                {canWrite ? (
+                                                    <Select
+                                                        value={inquiry.status}
+                                                        onValueChange={(value) => handleStatusChange(inquiry.id, value)}
+                                                    >
+                                                        <SelectTrigger className="w-[130px]">
+                                                            <SelectValue />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            <SelectItem value="new">Nouveau</SelectItem>
+                                                            <SelectItem value="contacted">Contacté</SelectItem>
+                                                            <SelectItem value="resolved">Résolu</SelectItem>
+                                                            <SelectItem value="closed">Fermé</SelectItem>
+                                                        </SelectContent>
+                                                    </Select>
+                                                ) : (
+                                                    getStatusBadge(inquiry.status)
+                                                )}
                                             </TableCell>
                                             <TableCell className="text-right">
-                                                <div className="flex items-center justify-end gap-2">
-                                                    <AlertDialog>
-                                                        <AlertDialogTrigger asChild>
-                                                            <Button
-                                                                variant="ghost"
-                                                                size="sm"
-                                                            >
-                                                                <Trash2 className="h-4 w-4 text-destructive" />
-                                                            </Button>
-                                                        </AlertDialogTrigger>
-                                                        <AlertDialogContent className="bg-card">
-                                                            <AlertDialogHeader>
-                                                                <AlertDialogTitle>Êtes-vous absolument sûr ?</AlertDialogTitle>
-                                                                <AlertDialogDescription>
-                                                                    Cette action est irréversible. Cela supprimera définitivement cette demande de service.
-                                                                </AlertDialogDescription>
-                                                            </AlertDialogHeader>
-                                                            <AlertDialogFooter>
-                                                                <AlertDialogCancel className="bg-card text-muted-foreground">Annuler</AlertDialogCancel>
-                                                                <AlertDialogAction onClick={() => handleDelete(inquiry.id)} className="bg-destructive text-white hover:bg-destructive/90">
-                                                                    Supprimer
-                                                                </AlertDialogAction>
-                                                            </AlertDialogFooter>
-                                                        </AlertDialogContent>
-                                                    </AlertDialog>
-                                                </div>
+                                                {canWrite && (
+                                                    <div className="flex items-center justify-end gap-2">
+                                                        <AlertDialog>
+                                                            <AlertDialogTrigger asChild>
+                                                                <Button
+                                                                    variant="ghost"
+                                                                    size="sm"
+                                                                    aria-label="Supprimer la demande"
+                                                                >
+                                                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                                                </Button>
+                                                            </AlertDialogTrigger>
+                                                            <AlertDialogContent className="bg-card">
+                                                                <AlertDialogHeader>
+                                                                    <AlertDialogTitle>Êtes-vous absolument sûr ?</AlertDialogTitle>
+                                                                    <AlertDialogDescription>
+                                                                        Cette action est irréversible. Cela supprimera définitivement cette demande de service.
+                                                                    </AlertDialogDescription>
+                                                                </AlertDialogHeader>
+                                                                <AlertDialogFooter>
+                                                                    <AlertDialogCancel className="bg-card text-muted-foreground">Annuler</AlertDialogCancel>
+                                                                    <AlertDialogAction onClick={() => handleDelete(inquiry.id)} className="bg-destructive text-white hover:bg-destructive/90">
+                                                                        Supprimer
+                                                                    </AlertDialogAction>
+                                                                </AlertDialogFooter>
+                                                            </AlertDialogContent>
+                                                        </AlertDialog>
+                                                    </div>
+                                                )}
                                             </TableCell>
                                         </TableRow>
                                     ))}

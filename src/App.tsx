@@ -42,10 +42,12 @@ const DashboardProfile = lazy(() => import("./pages/dashboard/DashboardProfile")
 const DashboardQuotes = lazy(() => import("./pages/dashboard/DashboardQuotes"));
 const DashboardServiceInquiries = lazy(() => import("./pages/dashboard/DashboardServiceInquiries"));
 const DashboardPricing = lazy(() => import("./pages/dashboard/DashboardPricing"));
+const DashboardProjects = lazy(() => import("./pages/dashboard/DashboardProjects"));
 const DashboardTeam = lazy(() => import("./pages/dashboard/DashboardTeam"));
 const UserQuotes = lazy(() => import("./pages/dashboard/UserQuotes"));
 const UserServiceInquiries = lazy(() => import("./pages/dashboard/UserServiceInquiries"));
 const UserApplications = lazy(() => import("./pages/dashboard/UserApplications"));
+const UserProjects = lazy(() => import("./pages/dashboard/UserProjects"));
 
 const PageFallback = () => (
   <div className="min-h-screen bg-background flex items-center justify-center">
@@ -114,8 +116,10 @@ const App = () => (
                     <Route path="blogs" element={<DashboardBlogs />} />
                     <Route path="careers" element={<DashboardCareers />} />
                     <Route path="applications" element={<DashboardApplications />} />
+                    <Route path="projects" element={<DashboardProjects />} />
                     <Route path="team" element={<DashboardTeam />} />
                     <Route path="profile" element={<DashboardProfile />} />
+                    <Route path="my-projects" element={<UserProjects />} />
                     <Route path="my-quotes" element={<UserQuotes />} />
                     <Route path="my-inquiries" element={<UserServiceInquiries />} />
                     <Route path="my-applications" element={<UserApplications />} />

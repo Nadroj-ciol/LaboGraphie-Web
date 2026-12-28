@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useUserServiceInquiries } from "@/hooks/useServiceInquiries";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
-import { Clock, MessageSquare, Phone, Wrench } from "lucide-react";
+import { Briefcase, Clock, MessageSquare, Phone } from "lucide-react";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
 
 const getStatusBadge = (status: string) => {
@@ -61,7 +61,7 @@ export default function UserServiceInquiries() {
                                         <div className="space-y-2">
                                             <div className="flex items-center gap-3">
                                                 <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                                                    <Wrench className="h-5 w-5 text-primary" />
+                                                    <Briefcase className="h-5 w-5 text-primary" />
                                                 </div>
                                                 <div>
                                                     <h3 className="font-semibold text-primary">

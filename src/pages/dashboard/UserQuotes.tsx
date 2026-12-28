@@ -7,7 +7,7 @@ import { useExchangeRates, DEFAULT_EXCHANGE_RATES } from "@/hooks/usePricing";
 import { formatCurrency, toCurrency } from "@/lib/currency";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
-import { Clock, DollarSign, Plus, Wrench } from "lucide-react";
+import { Clock, DollarSign, FileText, Plus } from "lucide-react";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
 
 const urgencyLabels: Record<string, string> = {
@@ -77,7 +77,7 @@ export default function UserQuotes() {
                     <div className="space-y-2">
                       <div className="flex items-center gap-3">
                         <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center">
-                          <Wrench className="h-5 w-5 text-primary" />
+                          <FileText className="h-5 w-5 text-primary" />
                         </div>
                         <div>
                           <h3 className="font-semibold text-primary">

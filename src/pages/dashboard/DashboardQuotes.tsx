@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAllQuoteRequests, useDeleteQuoteRequest, useUpdateQuoteRequestStatus } from "@/hooks/useQuoteRequests";
 import { useExchangeRates, DEFAULT_EXCHANGE_RATES } from "@/hooks/usePricing";
 import { formatCurrency, toCurrency } from "@/lib/currency";
-import { Calendar, Clock, DollarSign, Mail, Phone, Trash2 } from "lucide-react";
+import { Calendar, Clock, DollarSign, FolderKanban, Mail, Phone, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -43,6 +43,7 @@ export default function DashboardQuotes() {
   const { hasPermission, loading } = useAuth();
   const canRead = hasPermission("quotes_read");
   const canWrite = hasPermission("quotes_write");
+  const canCreateProject = hasPermission("projects_write");
   const navigate = useLocalizedNavigate();
   const { data: quoteRequests, isLoading } = useAllQuoteRequests();
   const updateQuoteStatus = useUpdateQuoteRequestStatus();
@@ -192,6 +193,30 @@ export default function DashboardQuotes() {
                         <option value="completed">Terminé</option>
                         <option value="cancelled">Annulé</option>
                       </select>
+
+                      {canCreateProject && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const params = new URLSearchParams({
+                              fromQuote: quote.id,
+                              title: `${quote.service_title} - ${quote.full_name}`,
+                              clientName: quote.full_name,
+                              clientEmail: quote.email || "",
+                              serviceSlug: quote.service_slug,
+                              description: quote.notes || `Complexité : ${quote.complexity_label}`,
+                            });
+                            if (quote.user_id) params.set("userId", quote.user_id);
+                            if (quote.service_date) params.set("deliveryDate", quote.service_date);
+                            navigate(`/dashboard/projects?${params.toString()}`);
+                          }}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+                          title="Convertir ce devis en projet suivi"
+                        >
+                          <FolderKanban className="w-3.5 h-3.5" />
+                          Lancer en projet
+                        </button>
+                      )}
 
                       {canWrite && (
                         <AlertDialog>

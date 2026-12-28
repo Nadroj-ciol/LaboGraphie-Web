@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function DashboardProfile() {
-  const { user, isAdmin } = useAuth();
+  const { user, role } = useAuth();
   const { data: profile, isLoading: profileLoading } = useUserProfile(user?.id);
   const queryClient = useQueryClient();
 
@@ -119,14 +119,16 @@ export default function DashboardProfile() {
               <h3 className="text-xl font-semibold">{userNameDisplay}</h3>
               <p className="text-sm text-muted-foreground">{user.email}</p>
 
-              {isAdmin && (
-                <div className="mt-4 flex items-center gap-2">
-                  <Shield className="h-4 w-4 text-primary" />
-                  <span className="text-sm font-medium text-primary">
-                    Administrateur
-                  </span>
-                </div>
-              )}
+              <div className="mt-4 flex items-center gap-2">
+                <Shield className="h-4 w-4 text-primary" />
+                <span className="text-sm font-medium text-primary">
+                  {role === "admin"
+                    ? "Administrateur (CA)"
+                    : role === "moderator"
+                      ? "Membre d'équipe LaboGraphie"
+                      : "Espace Client"}
+                </span>
+              </div>
 
             </div>
           </CardContent>
