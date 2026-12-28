@@ -47,6 +47,8 @@ const Career = () => {
   const [cvFileName, setCvFileName] = useState("");
   const [uploadingCv, setUploadingCv] = useState(false);
   const [note, setNote] = useState("");
+  const [spontaneousTitle, setSpontaneousTitle] = useState("");
+  const [isSpontaneousMode, setIsSpontaneousMode] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const fileInputRef = useRef<HTMLInputElement>(null);
   const prefilledUserIdRef = useRef<string | null>(null);
@@ -155,11 +157,16 @@ const Career = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validateForm() || !job) return;
+    if (!validateForm()) return;
+    const activeJob = isSpontaneousMode ? null : job;
+    const resolvedTitle = activeJob
+      ? activeJob.title
+      : spontaneousTitle.trim() || "Candidature spontanée";
 
     await createApplication.mutateAsync({
-      career_id: job.id,
-      job_title: job.title,
+      career_id: activeJob?.id ?? null,
+      user_id: user?.id ?? null,
+      job_title: resolvedTitle,
       full_name: fullName.trim(),
       email: email.trim(),
       phone: phone.trim(),
@@ -178,6 +185,7 @@ const Career = () => {
     setCvLink("");
     setCvFileName("");
     setNote("");
+    setSpontaneousTitle("");
     setErrors({});
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
@@ -198,15 +206,70 @@ const Career = () => {
     return (
       <div className="min-h-screen bg-background">
         <Header />
-        <div className="container-custom mx-auto section-padding py-32 text-center">
-          <h1 className="text-4xl font-bold text-foreground mb-4">{t("career.noOpeningTitle")}</h1>
-          <p className="text-muted-foreground mb-8">
-            {t("career.noOpeningDescription")}
-          </p>
-          <Link to="/">
-            <Button>{t("career.backHome")}</Button>
-          </Link>
-        </div>
+        <main className="container-custom mx-auto section-padding py-32">
+          <div className="max-w-2xl mx-auto">
+            <div className="text-center mb-10">
+              <h1 className="text-4xl font-bold text-foreground mb-4">{t("career.noOpeningTitle")}</h1>
+              <p className="text-muted-foreground">
+                {t("career.noOpeningDescription")} Vous pouvez toutefois nous envoyer une <strong>candidature spontanée</strong> ci-dessous.
+              </p>
+            </div>
+            <form onSubmit={handleSubmit} className="bg-card border border-border rounded-3xl p-8 space-y-5 shadow-sm">
+              <h2 className="text-2xl font-bold text-primary">Candidature spontanée</h2>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground">Poste ou domaine visé</label>
+                <Input
+                  placeholder="Ex. Développeur Full-Stack, Designer UI/UX, Technicien Réseau..."
+                  value={spontaneousTitle}
+                  onChange={(e) => setSpontaneousTitle(e.target.value)}
+                />
+              </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-sm font-medium text-foreground">{t("career.form.fullName")} *</label>
+                  <Input value={fullName} onChange={(e) => setFullName(e.target.value)} required />
+                  {errors.fullName && <p className="text-xs text-destructive">{errors.fullName}</p>}
+                </div>
+                <div className="space-y-1">
+                  <label className="text-sm font-medium text-foreground">{t("career.form.email")} *</label>
+                  <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                  {errors.email && <p className="text-xs text-destructive">{errors.email}</p>}
+                </div>
+              </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="text-sm font-medium text-foreground">{t("career.form.phone")} *</label>
+                  <Input value={phone} onChange={(e) => setPhone(e.target.value)} required />
+                  {errors.phone && <p className="text-xs text-destructive">{errors.phone}</p>}
+                </div>
+                <div className="space-y-1">
+                  <label className="text-sm font-medium text-foreground">LinkedIn / Portfolio</label>
+                  <Input value={linkedin} onChange={(e) => setLinkedin(e.target.value)} placeholder="https://..." />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground">CV (PDF, Word - max 10 Mo)</label>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".pdf,.doc,.docx,.rtf,.txt"
+                  onChange={handleFileUpload}
+                  className="block w-full text-sm text-muted-foreground file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
+                />
+                {uploadingCv && <p className="text-xs text-muted-foreground">Téléversement en cours...</p>}
+                {cvFileName && <p className="text-xs text-green-600">Fichier joint : {cvFileName}</p>}
+                {errors.cvFile && <p className="text-xs text-destructive">{errors.cvFile}</p>}
+              </div>
+              <div className="space-y-1">
+                <label className="text-sm font-medium text-foreground">Votre message / motivation</label>
+                <Textarea rows={4} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Parlez-nous de votre parcours et de ce que vous aimeriez construire avec LaboGraphie..." />
+              </div>
+              <Button type="submit" className="w-full rounded-full" disabled={createApplication.isPending || uploadingCv}>
+                {createApplication.isPending ? "Envoi en cours..." : "Envoyer ma candidature spontanée"}
+              </Button>
+            </form>
+          </div>
+        </main>
         <Footer />
       </div>
     );

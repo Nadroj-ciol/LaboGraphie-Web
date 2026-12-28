@@ -40,7 +40,9 @@ const urgencyLabels: Record<string, string> = {
 };
 
 export default function DashboardQuotes() {
-  const { isAdmin, loading } = useAuth();
+  const { hasPermission, loading } = useAuth();
+  const canRead = hasPermission("quotes_read");
+  const canWrite = hasPermission("quotes_write");
   const navigate = useLocalizedNavigate();
   const { data: quoteRequests, isLoading } = useAllQuoteRequests();
   const updateQuoteStatus = useUpdateQuoteRequestStatus();
@@ -53,10 +55,10 @@ export default function DashboardQuotes() {
   );
 
   useEffect(() => {
-    if (!loading && !isAdmin) {
+    if (!loading && !canRead) {
       navigate("/dashboard");
     }
-  }, [isAdmin, loading, navigate]);
+  }, [canRead, loading, navigate]);
 
   const handleDeleteQuote = async (id: string) => {
 
@@ -77,7 +79,7 @@ export default function DashboardQuotes() {
     }
   };
 
-  if (!isAdmin) return null;
+  if (!canRead) return null;
 
   return (
     <div className="space-y-6">
@@ -181,8 +183,9 @@ export default function DashboardQuotes() {
                     <div className="flex items-center gap-3">
                       <select
                         value={quote.status}
+                        disabled={!canWrite}
                         onChange={(e) => handleQuoteStatusChange(quote.id, e.target.value)}
-                        className={`text-xs px-3 py-1.5 rounded-full border-0 cursor-pointer ${statusColors[quote.status] || "bg-muted text-muted-foreground"}`}
+                        className={`text-xs px-3 py-1.5 rounded-full border-0 ${canWrite ? "cursor-pointer" : "opacity-80 cursor-not-allowed"} ${statusColors[quote.status] || "bg-muted text-muted-foreground"}`}
                       >
                         <option value="pending">En attente</option>
                         <option value="contacted">Contacté</option>
@@ -190,27 +193,29 @@ export default function DashboardQuotes() {
                         <option value="cancelled">Annulé</option>
                       </select>
 
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <button className="p-2 hover:bg-destructive/10 rounded-lg transition-colors group">
-                            <Trash2 className="w-4 h-4 text-muted-foreground group-hover:text-destructive" />
-                          </button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent className="bg-card">
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Êtes-vous absolument sûr ?</AlertDialogTitle>
-                            <AlertDialogDescription>
-                              Cette action est irréversible. Cela supprimera définitivement cette demande de devis.
-                            </AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel className="bg-card text-muted-foreground">Annuler</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleDeleteQuote(quote.id)} className="bg-destructive text-white hover:bg-destructive/90">
-                              Supprimer
-                            </AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
+                      {canWrite && (
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <button className="p-2 hover:bg-destructive/10 rounded-lg transition-colors group" aria-label="Supprimer le devis">
+                              <Trash2 className="w-4 h-4 text-muted-foreground group-hover:text-destructive" />
+                            </button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent className="bg-card">
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Êtes-vous absolument sûr ?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Cette action est irréversible. Cela supprimera définitivement cette demande de devis.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel className="bg-card text-muted-foreground">Annuler</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => handleDeleteQuote(quote.id)} className="bg-destructive text-white hover:bg-destructive/90">
+                                Supprimer
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      )}
                     </div>
                   </div>
                 </div>

@@ -42,8 +42,10 @@ const DashboardProfile = lazy(() => import("./pages/dashboard/DashboardProfile")
 const DashboardQuotes = lazy(() => import("./pages/dashboard/DashboardQuotes"));
 const DashboardServiceInquiries = lazy(() => import("./pages/dashboard/DashboardServiceInquiries"));
 const DashboardPricing = lazy(() => import("./pages/dashboard/DashboardPricing"));
+const DashboardTeam = lazy(() => import("./pages/dashboard/DashboardTeam"));
 const UserQuotes = lazy(() => import("./pages/dashboard/UserQuotes"));
 const UserServiceInquiries = lazy(() => import("./pages/dashboard/UserServiceInquiries"));
+const UserApplications = lazy(() => import("./pages/dashboard/UserApplications"));
 
 const PageFallback = () => (
   <div className="min-h-screen bg-background flex items-center justify-center">
@@ -112,9 +114,11 @@ const App = () => (
                     <Route path="blogs" element={<DashboardBlogs />} />
                     <Route path="careers" element={<DashboardCareers />} />
                     <Route path="applications" element={<DashboardApplications />} />
+                    <Route path="team" element={<DashboardTeam />} />
                     <Route path="profile" element={<DashboardProfile />} />
                     <Route path="my-quotes" element={<UserQuotes />} />
                     <Route path="my-inquiries" element={<UserServiceInquiries />} />
+                    <Route path="my-applications" element={<UserApplications />} />
                   </Route>
 
                   {/* Toute autre URL hors "/:lang" (ex. ancien lien sans préfixe) */}

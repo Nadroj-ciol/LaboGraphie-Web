@@ -1,18 +1,74 @@
 import { supabase } from "@/integrations/supabase/client";
+import { AppRole, PermissionKey, UserPermissions } from "@/lib/permissions";
 import { Session, User } from "@supabase/supabase-js";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export const useAuth = () => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [role, setRole] = useState<AppRole>("user");
+  const [permissions, setPermissions] = useState<UserPermissions>({});
+  const [suspendedUntil, setSuspendedUntil] = useState<string | null>(null);
+  const [suspensionReason, setSuspensionReason] = useState<string | null>(null);
   const initialCheckDone = useRef(false);
+
+  const loadAccessState = useCallback(async (userId: string) => {
+    try {
+      // 1. Récupérer le rôle principal (admin > moderator > user)
+      let resolvedRole: AppRole = "user";
+      const { data: roleData, error: roleError } = await supabase.rpc("get_user_role" as never, {
+        _user_id: userId,
+      } as never);
+
+      if (!roleError && typeof roleData === "string" && (roleData === "admin" || roleData === "moderator" || roleData === "user")) {
+        resolvedRole = roleData;
+      } else {
+        // Fallback rétro-compatible si la migration SQL RBAC n'a pas encore été exécutée
+        const { data: adminCheck } = await supabase.rpc("has_role", {
+          _user_id: userId,
+          _role: "admin",
+        });
+        if (adminCheck) {
+          resolvedRole = "admin";
+        } else {
+          const { data: modCheck } = await supabase.rpc("has_role", {
+            _user_id: userId,
+            _role: "moderator",
+          });
+          if (modCheck) resolvedRole = "moderator";
+        }
+      }
+      setRole(resolvedRole);
+
+      // 2. Récupérer permissions granulaires & statut de suspension depuis profiles
+      const { data: profileData } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("user_id", userId)
+        .maybeSingle();
+
+      const raw = profileData as Record<string, unknown> | null;
+      const perms = (raw?.permissions && typeof raw.permissions === "object"
+        ? (raw.permissions as UserPermissions)
+        : {}) as UserPermissions;
+      setPermissions(perms);
+
+      const rawSuspendedUntil = typeof raw?.suspended_until === "string" ? raw.suspended_until : null;
+      const rawReason = typeof raw?.suspension_reason === "string" ? raw.suspension_reason : null;
+      setSuspendedUntil(rawSuspendedUntil);
+      setSuspensionReason(rawReason);
+    } catch {
+      setRole("user");
+      setPermissions({});
+      setSuspendedUntil(null);
+      setSuspensionReason(null);
+    }
+  }, []);
 
   useEffect(() => {
     let mounted = true;
 
-    // Check for existing session FIRST
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!mounted) return;
 
@@ -20,20 +76,22 @@ export const useAuth = () => {
       setUser(session?.user ?? null);
 
       if (session?.user) {
-        checkAdminRole(session.user.id).finally(() => {
+        loadAccessState(session.user.id).finally(() => {
           if (mounted) {
             setLoading(false);
             initialCheckDone.current = true;
           }
         });
       } else {
-        setIsAdmin(false);
+        setRole("user");
+        setPermissions({});
+        setSuspendedUntil(null);
+        setSuspensionReason(null);
         setLoading(false);
         initialCheckDone.current = true;
       }
     });
 
-    // THEN set up auth state listener
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
@@ -42,21 +100,22 @@ export const useAuth = () => {
       setSession(session);
       setUser(session?.user ?? null);
 
-      // Only show loading on initial auth check, not on subsequent state changes
       if (session?.user) {
-        // Don't set loading=true if initial check is done
         if (!initialCheckDone.current) {
           setLoading(true);
         }
 
-        checkAdminRole(session.user.id).finally(() => {
+        loadAccessState(session.user.id).finally(() => {
           if (mounted) {
             setLoading(false);
             initialCheckDone.current = true;
           }
         });
       } else {
-        setIsAdmin(false);
+        setRole("user");
+        setPermissions({});
+        setSuspendedUntil(null);
+        setSuspensionReason(null);
         if (!initialCheckDone.current) {
           setLoading(false);
           initialCheckDone.current = true;
@@ -68,22 +127,21 @@ export const useAuth = () => {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [loadAccessState]);
 
-  const checkAdminRole = async (userId: string) => {
-    // Use the security-definer function so we don't depend on reading user_roles via RLS
-    const { data, error } = await supabase.rpc("has_role", {
-      _user_id: userId,
-      _role: "admin",
-    });
+  const isSuspended = Boolean(suspendedUntil && new Date(suspendedUntil).getTime() > Date.now());
+  const isAdmin = role === "admin" && !isSuspended;
+  const isTeamMember = (role === "admin" || role === "moderator") && !isSuspended;
 
-    if (error) {
-      setIsAdmin(false);
-      return;
-    }
-
-    setIsAdmin(Boolean(data));
-  };
+  const hasPermission = useCallback(
+    (perm: PermissionKey): boolean => {
+      if (isSuspended) return false;
+      if (role === "admin") return true;
+      if (role === "moderator") return Boolean(permissions[perm]);
+      return false;
+    },
+    [isSuspended, role, permissions],
+  );
 
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({
@@ -132,7 +190,14 @@ export const useAuth = () => {
     user,
     session,
     loading,
+    role,
     isAdmin,
+    isTeamMember,
+    permissions,
+    hasPermission,
+    isSuspended,
+    suspendedUntil,
+    suspensionReason,
     signIn,
     signUp,
     signOut,

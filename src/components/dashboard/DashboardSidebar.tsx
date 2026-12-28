@@ -14,37 +14,52 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/hooks/useAuth";
+import { PermissionKey } from "@/lib/permissions";
 import {
   Briefcase,
   DollarSign,
+  FileCheck2,
   FileText,
+  FolderKanban,
   Home,
   LayoutDashboard,
   LogOut,
   Mail,
   MessageSquare,
+  Settings2,
+  ShieldCheck,
   User,
   Users,
-  Settings2
 } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
-const adminItems = [
+interface SidebarNavItem {
+  title: string;
+  url: string;
+  icon: React.ComponentType<{ className?: string }>;
+  permission?: PermissionKey;
+}
+
+const teamItems: SidebarNavItem[] = [
   { title: "Vue d'ensemble", url: "/dashboard", icon: LayoutDashboard },
-  { title: "Messages", url: "/dashboard/contacts", icon: Mail },
-  { title: "Devis", url: "/dashboard/quotes", icon: DollarSign },
-  { title: "Demandes de service", url: "/dashboard/service-inquiries", icon: MessageSquare },
-  { title: "Articles", url: "/dashboard/blogs", icon: FileText },
-  { title: "Offres d'emploi", url: "/dashboard/careers", icon: Briefcase },
-  { title: "Candidatures", url: "/dashboard/applications", icon: Users },
-  { title: "Tarifs & Devises", url: "/dashboard/pricing", icon: Settings2 },
+  { title: "Messages", url: "/dashboard/contacts", icon: Mail, permission: "contacts" },
+  { title: "Devis", url: "/dashboard/quotes", icon: DollarSign, permission: "quotes_read" },
+  { title: "Demandes de service", url: "/dashboard/service-inquiries", icon: MessageSquare, permission: "inquiries_read" },
+  { title: "Projets clients", url: "/dashboard/projects", icon: FolderKanban, permission: "projects_read" },
+  { title: "Articles", url: "/dashboard/blogs", icon: FileText, permission: "blogs" },
+  { title: "Offres d'emploi", url: "/dashboard/careers", icon: Briefcase, permission: "careers_read" },
+  { title: "Candidatures", url: "/dashboard/applications", icon: Users, permission: "applications_read" },
+  { title: "Tarifs & Devises", url: "/dashboard/pricing", icon: Settings2, permission: "pricing" },
+  { title: "Équipe & Rôles", url: "/dashboard/team", icon: ShieldCheck, permission: "team_manage" },
   { title: "Profil", url: "/dashboard/profile", icon: User },
 ];
 
-const userItems = [
+const clientItems: SidebarNavItem[] = [
   { title: "Vue d'ensemble", url: "/dashboard", icon: LayoutDashboard },
+  { title: "Mes projets", url: "/dashboard/my-projects", icon: FolderKanban },
   { title: "Mes devis", url: "/dashboard/my-quotes", icon: DollarSign },
   { title: "Mes demandes", url: "/dashboard/my-inquiries", icon: MessageSquare },
+  { title: "Mes candidatures", url: "/dashboard/my-applications", icon: FileCheck2 },
   { title: "Profil", url: "/dashboard/profile", icon: User },
 ];
 
@@ -54,9 +69,19 @@ export function DashboardSidebar() {
   const collapsed = state === "collapsed";
   const location = useLocation();
   const currentPath = location.pathname;
-  const { isAdmin, loading, signOut } = useAuth();
+  const { isAdmin, isTeamMember, hasPermission, loading, signOut } = useAuth();
 
-  const items = isAdmin ? adminItems : userItems;
+  const items = isTeamMember
+    ? teamItems.filter((item) => !item.permission || hasPermission(item.permission))
+    : clientItems;
+
+  const menuLabel = loading
+    ? "Chargement..."
+    : isAdmin
+      ? "Menu Administrateur"
+      : isTeamMember
+        ? "Espace Équipe"
+        : "Espace Client";
 
   const isActive = (path: string) => currentPath === path;
 
@@ -82,11 +107,11 @@ export function DashboardSidebar() {
       <SidebarContent className="pt-4 bg-card">
         <SidebarGroup>
           <SidebarGroupLabel className={`${collapsed ? "sr-only" : ""} text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-4`}>
-            {loading ? "Chargement..." : isAdmin ? "Menu Administrateur" : "Menu Utilisateur"}
+            {menuLabel}
           </SidebarGroupLabel>
 
           <SidebarGroupContent>
-            <SidebarMenu >
+            <SidebarMenu>
               {items.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
@@ -99,7 +124,7 @@ export function DashboardSidebar() {
                       end={item.url === "/dashboard"}
                       className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-300 ${
                         isActive(item.url)
-                          ? "bg-primary/10 text-primary font-medium shadow-sm" 
+                          ? "bg-primary/10 text-primary font-medium shadow-sm"
                           : "text-muted-foreground hover:bg-muted/30 hover:text-primary hover:translate-x-1"
                       }`}
                     >
@@ -126,18 +151,21 @@ export function DashboardSidebar() {
                 <SidebarMenuButton asChild tooltip="Retour au site">
                   <Link
                     to="/"
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-300 text-muted-foreground hover:bg-muted/30 hover:text-primary hover:translate-x-1"
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-muted-foreground hover:bg-muted/40 hover:text-primary transition-all duration-300"
                   >
                     <Home className="h-5 w-5 flex-shrink-0" />
                     {!collapsed && <span>Retour au site</span>}
                   </Link>
-
                 </SidebarMenuButton>
-                <SidebarMenuButton asChild tooltip="Déconnexion">
-                  <div onClick={handleSignOut} className="text-destructive/80 flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all duration-300 cursor-pointer hover:bg-destructive/10 hover:text-destructive hover:translate-x-1">
-                    <LogOut className="size-5 flex-shrink-0" />
-                    {!collapsed && <span>Déconnexion</span>}
-                  </div>
+              </SidebarMenuItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={handleSignOut}
+                  tooltip="Déconnexion"
+                  className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-destructive hover:bg-destructive/10 transition-all duration-300"
+                >
+                  <LogOut className="h-5 w-5 flex-shrink-0" />
+                  {!collapsed && <span>Déconnexion</span>}
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>

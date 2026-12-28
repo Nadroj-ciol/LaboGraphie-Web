@@ -1,26 +1,42 @@
+import { Button } from "@/components/ui/button";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { useAuth } from "@/hooks/useAuth";
+import { useLocalizedNavigate } from "@/hooks/useLocalizedNavigate";
+import { PermissionKey } from "@/lib/permissions";
+import { format } from "date-fns";
+import { fr } from "date-fns/locale";
+import { LogOut, ShieldAlert } from "lucide-react";
 import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { useLocalizedNavigate } from "@/hooks/useLocalizedNavigate";
 import { DashboardSidebar } from "./DashboardSidebar";
 
-// Admin-only dashboard sub-routes. Non-admin authenticated users are
-// redirected away from these to their user overview.
-const ADMIN_ONLY_PATHS = [
-  "/dashboard/contacts",
-  "/dashboard/quotes",
-  "/dashboard/service-inquiries",
-  "/dashboard/blogs",
-  "/dashboard/careers",
-  "/dashboard/applications",
-  "/dashboard/pricing",
+const ROUTE_PERMISSION_MAP: Array<{ prefix: string; permission: PermissionKey }> = [
+  { prefix: "/dashboard/contacts", permission: "contacts" },
+  { prefix: "/dashboard/quotes", permission: "quotes_read" },
+  { prefix: "/dashboard/service-inquiries", permission: "inquiries_read" },
+  { prefix: "/dashboard/blogs", permission: "blogs" },
+  { prefix: "/dashboard/careers", permission: "careers_read" },
+  { prefix: "/dashboard/applications", permission: "applications_read" },
+  { prefix: "/dashboard/projects", permission: "projects_read" },
+  { prefix: "/dashboard/pricing", permission: "pricing" },
+  { prefix: "/dashboard/team", permission: "team_manage" },
 ];
 
 export function DashboardLayout() {
-  const { user, loading, isAdmin } = useAuth();
+  const {
+    user,
+    loading,
+    hasPermission,
+    isSuspended,
+    suspendedUntil,
+    suspensionReason,
+    signOut,
+  } = useAuth();
   const navigate = useLocalizedNavigate();
   const location = useLocation();
+
+  const matchedRule = ROUTE_PERMISSION_MAP.find((r) => location.pathname.startsWith(r.prefix));
+  const isAllowed = !matchedRule || hasPermission(matchedRule.permission);
 
   useEffect(() => {
     if (loading) return;
@@ -28,15 +44,10 @@ export function DashboardLayout() {
       navigate("/auth", { replace: true, state: { from: location.pathname } });
       return;
     }
-    // Client-side admin guard (defense-in-depth; RLS is the real enforcer).
-    const isAdminRoute = ADMIN_ONLY_PATHS.some((p) =>
-      location.pathname.startsWith(p),
-    );
-    if (isAdminRoute && !isAdmin) {
+    if (!isSuspended && !isAllowed) {
       navigate("/dashboard", { replace: true });
     }
-  }, [user, loading, isAdmin, location.pathname, navigate]);
-
+  }, [user, loading, isSuspended, isAllowed, location.pathname, navigate]);
 
   if (loading) {
     return (
@@ -50,10 +61,48 @@ export function DashboardLayout() {
     return null;
   }
 
-  const isAdminRoute = ADMIN_ONLY_PATHS.some((p) =>
-    location.pathname.startsWith(p),
-  );
-  if (isAdminRoute && !isAdmin) {
+  if (isSuspended) {
+    const formattedEnd = suspendedUntil
+      ? format(new Date(suspendedUntil), "d MMMM yyyy 'à' HH:mm", { locale: fr })
+      : null;
+
+    return (
+      <div className="min-h-screen bg-muted/40 flex items-center justify-center p-6">
+        <div className="max-w-md w-full bg-card border border-border rounded-2xl p-8 text-center shadow-lg space-y-4">
+          <div className="w-14 h-14 rounded-full bg-destructive/10 text-destructive flex items-center justify-center mx-auto">
+            <ShieldAlert className="w-7 h-7" />
+          </div>
+          <h1 className="text-2xl font-bold text-foreground">Compte temporairement suspendu</h1>
+          <p className="text-sm text-muted-foreground">
+            Votre accès au tableau de bord LaboGraphie est suspendu
+            {formattedEnd ? ` jusqu'au ${formattedEnd}` : ""}.
+          </p>
+          {suspensionReason && (
+            <div className="p-3 rounded-xl bg-muted text-sm text-foreground text-left">
+              <span className="font-semibold">Motif : </span>
+              {suspensionReason}
+            </div>
+          )}
+          <p className="text-xs text-muted-foreground">
+            Pour toute question, contactez l'administration de LaboGraphie.
+          </p>
+          <Button
+            variant="outline"
+            className="w-full gap-2"
+            onClick={async () => {
+              await signOut();
+              navigate("/");
+            }}
+          >
+            <LogOut className="w-4 h-4" />
+            Se déconnecter
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isAllowed) {
     return null;
   }
 
