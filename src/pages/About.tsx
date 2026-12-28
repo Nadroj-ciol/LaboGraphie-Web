@@ -1,9 +1,9 @@
 import studioTeamHero from "@/assets/studio-team-hero.webp";
 import mission from "@/assets/contact-studio-consultation.webp";
 import vision from "@/assets/real-work-acuvera.webp";
-import profile1 from "@/assets/profile-1.png";
+import profile1 from "@/assets/profile-1.webp";
 import jordanPortrait from "@/assets/jordan-cutout.webp";
-import profile3 from "@/assets/profile-3.png";
+import profile3 from "@/assets/profile-3.webp";
 import melaniePortrait from "@/assets/melanie-cutout.webp";
 import heroGrid1 from "@/assets/real-branding-3d.webp";
 import heroGrid2 from "@/assets/service-web-mobile.webp";
@@ -81,7 +81,7 @@ const getEngineeringTeam = (t: (key: string) => string): TeamMember[] => [{
 const TeamMemberCard = ({ member, t }: { member: TeamMember; t: (key: string) => string }) => (
   <div className="bg-background rounded-2xl p-6 transition-all duration-300 group h-full flex flex-col border border-border/50">
     <div className={`rounded-xl overflow-hidden mb-4 bg-muted transition-colors duration-500 ${member.hoverBgClass}`}>
-      <img src={member.image} alt={member.name} className="w-full h-[460px] object-cover object-top group-hover:scale-105 transition-all duration-300" />
+      <img loading="lazy" decoding="async" src={member.image} alt={member.name} className="w-full h-[460px] object-cover object-top group-hover:scale-105 transition-all duration-300" />
     </div>
     <h5 className="text-secondary font-bold transition-colors">{member.name}</h5>
     <p className="text-muted-foreground text-base transition-colors">{member.role}</p>
@@ -226,7 +226,7 @@ const About = () => {
             {/* Hero Image with Stats */}
             <div className="relative">
               <div className="rounded-3xl overflow-hidden">
-                <img src={studioTeamHero} alt="Équipe LaboGraphie" className="w-full h-[400px] lg:h-[500px] object-cover" />
+                <img loading="lazy" decoding="async" src={studioTeamHero} alt="Équipe LaboGraphie" className="w-full h-[400px] lg:h-[500px] object-cover" />
               </div>
 
               {/* Stats Overlay */}
@@ -281,7 +281,7 @@ const About = () => {
                       {/* Image Side */}
                       <div className="w-full lg:w-5/12 transition-all duration-700">
                         <div className="rounded-2xl overflow-hidden">
-                          <img src={item.image} alt={item.title} className="w-full h-64 object-cover" />
+                          <img loading="lazy" decoding="async" src={item.image} alt={item.title} className="w-full h-64 object-cover" />
                         </div>
                       </div>
 
@@ -355,7 +355,7 @@ const About = () => {
             <FadeIn>
               <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
                 <div className="rounded-2xl overflow-hidden">
-                  <img src={mission} alt={t("about.missionTitle")} className="w-full h-80 lg:h-96 object-cover" />
+                  <img loading="lazy" decoding="async" src={mission} alt={t("about.missionTitle")} className="w-full h-80 lg:h-96 object-cover" />
                 </div>
                 <div>
                   <h3 className="text-foreground font-bold mb-4">{t("about.missionTitle")}</h3>
@@ -387,7 +387,7 @@ const About = () => {
                   </ul>
                 </div>
                 <div className="rounded-2xl overflow-hidden">
-                  <img src={vision} alt={t("about.visionTitle")} className="w-full h-80 lg:h-96 object-cover" />
+                  <img loading="lazy" decoding="async" src={vision} alt={t("about.visionTitle")} className="w-full h-80 lg:h-96 object-cover" />
                 </div>
               </div>
             </FadeIn>

@@ -44,7 +44,7 @@ const Services = () => {
                   <div className="group cursor-pointer transition-all bg-muted rounded-xl hover:bg-primary h-full px-[30px] py-[28px] duration-300">
                     {/* Image */}
                     <div className="overflow-hidden mb-6 rounded-md min-h-[340px] max-h-[340px]">
-                      <img src={service.image} alt={t(`services.items.${service.slug}.title`)} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 rounded-md" />
+                      <img loading="lazy" decoding="async" src={service.image} alt={t(`services.items.${service.slug}.title`)} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110 rounded-md" />
                     </div>
 
                     {/* Content */}

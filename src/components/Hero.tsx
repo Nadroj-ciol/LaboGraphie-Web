@@ -101,9 +101,9 @@ const Hero = () => {
           }}>
             <div className="flex items-center">
               <div className="flex -space-x-3">
-                <img src={avatar1} alt="Client LaboGraphie" className="w-12 h-12 rounded-full border-2 border-secondary object-cover" />
-                <img src={avatar2} alt="Cliente LaboGraphie" className="w-12 h-12 rounded-full border-2 border-secondary object-cover" />
-                <img src={avatar3} alt="Partenaire LaboGraphie" className="w-12 h-12 rounded-full border-2 border-secondary object-cover" />
+                <img decoding="async" src={avatar1} alt="Client LaboGraphie" className="w-12 h-12 rounded-full border-2 border-secondary object-cover" />
+                <img decoding="async" src={avatar2} alt="Cliente LaboGraphie" className="w-12 h-12 rounded-full border-2 border-secondary object-cover" />
+                <img decoding="async" src={avatar3} alt="Partenaire LaboGraphie" className="w-12 h-12 rounded-full border-2 border-secondary object-cover" />
                 <div className="w-12 h-12 rounded-full bg-tertiary flex items-center justify-center text-tertiary-foreground text-sm font-bold border-2 border-surface-dark">
                   100+
                 </div>
@@ -124,14 +124,14 @@ const Hero = () => {
           {/* Left Column - slides down continuously */}
           <div className="flex flex-col gap-4 animate-marquee-down">
             {[...leftColumnImages, ...leftColumnImages].map((image, index) => <div key={index} className="overflow-hidden flex-shrink-0">
-              <img src={image.src} alt={image.alt} className={`w-50 h-50 object-cover ${image.className}`} />
+              <img decoding="async" src={image.src} alt={image.alt} className={`w-50 h-50 object-cover ${image.className}`} />
             </div>)}
           </div>
 
           {/* Right Column - slides up continuously */}
           <div className="flex flex-col gap-4 animate-marquee-up mt-8">
             {[...rightColumnImages, ...rightColumnImages].map((image, index) => <div key={index} className="overflow-hidden flex-shrink-0">
-              <img src={image.src} alt={image.alt} className={`w-50 h-50 object-cover ${image.className}`} />
+              <img decoding="async" src={image.src} alt={image.alt} className={`w-50 h-50 object-cover ${image.className}`} />
             </div>)}
           </div>
         </div>

@@ -1,14 +1,17 @@
-import About from "@/components/About";
-import Blog from "@/components/Blog";
-import CTA from "@/components/CTA";
-import Experience from "@/components/Experience";
-import FeaturedWorks from "@/components/FeaturedWorks";
-import Footer from "@/components/Footer";
+import { lazy, Suspense } from "react";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
-import Services from "@/components/Services";
-import Solutions from "@/components/Solutions";
-import Testimonials from "@/components/Testimonials";
+import Footer from "@/components/Footer";
+
+// Sections sous la ligne de flottaison chargées à la demande pour accélérer LCP/FCP
+const Experience = lazy(() => import("@/components/Experience"));
+const Services = lazy(() => import("@/components/Services"));
+const FeaturedWorks = lazy(() => import("@/components/FeaturedWorks"));
+const About = lazy(() => import("@/components/About"));
+const Solutions = lazy(() => import("@/components/Solutions"));
+const Testimonials = lazy(() => import("@/components/Testimonials"));
+const Blog = lazy(() => import("@/components/Blog"));
+const CTA = lazy(() => import("@/components/CTA"));
 
 const Index = () => {
   return (
@@ -16,14 +19,16 @@ const Index = () => {
       <Header isDark={true} />
       <main>
         <Hero />
-        <Experience />
-        <Services />
-        <FeaturedWorks />
-        <About />
-        <Solutions />
-        <Testimonials />
-        <Blog />
-        <CTA />
+        <Suspense fallback={<div className="min-h-[400px]" />}>
+          <Experience />
+          <Services />
+          <FeaturedWorks />
+          <About />
+          <Solutions />
+          <Testimonials />
+          <Blog />
+          <CTA />
+        </Suspense>
       </main>
       <Footer />
     </div>

@@ -13,7 +13,7 @@ const TestimonialCard = ({
   avatar
 }: { name: string; location: string; text: string; avatar: string }) => <div className="bg-card rounded-2xl p-6 min-w-[320px] max-w-[320px] flex-shrink-0">
     <div className="flex items-center gap-3 mb-4">
-      <img src={avatar} alt={name} className="w-12 h-12 rounded-full object-cover" />
+      <img loading="lazy" decoding="async" src={avatar} alt={name} className="w-12 h-12 rounded-full object-cover" />
       <div>
         <h6 className="font-semibold text-base text-secondary">{name}</h6>
         <p className="text-muted-foreground text-sm">{location}</p>

@@ -62,7 +62,7 @@ const Experience = () => {
         <FadeIn delay={200}>
           <div className="relative">
             <div className="rounded-3xl overflow-hidden max-h-[500px]">
-              <img src={plumberTeam} alt="Équipe LaboGraphie au travail" className="w-full h-auto object-cover" />
+              <img loading="lazy" decoding="async" src={plumberTeam} alt="Équipe LaboGraphie au travail" className="w-full h-auto object-cover" />
             </div>
           </div>
         </FadeIn>

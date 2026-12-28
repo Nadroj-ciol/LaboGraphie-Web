@@ -103,7 +103,7 @@ const WorkDetail = () => {
           {/* Hero Image */}
           <FadeIn delay={300}>
             <div className="rounded-2xl overflow-hidden">
-              <img
+              <img loading="lazy" decoding="async"
                 src={work.image}
                 alt={work.title}
                 className="w-full h-[300px] md:h-[500px] object-cover"
@@ -214,7 +214,7 @@ const WorkDetail = () => {
             <div className="flex flex-col gap-4">
               <FadeIn delay={100}>
                 <div className="rounded-xl overflow-hidden mt-12 h-[320px]">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={heroGrid1}
                     alt="Étape du projet 1"
                     className="w-full h-full object-cover"
@@ -223,7 +223,7 @@ const WorkDetail = () => {
               </FadeIn>
               <FadeIn delay={200}>
                 <div className="rounded-xl overflow-hidden h-[280px]">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={heroGrid2}
                     alt="Étape du projet 2"
                     className="w-full h-full object-cover"
@@ -234,7 +234,7 @@ const WorkDetail = () => {
             <div className="flex flex-col gap-4">
               <FadeIn delay={100}>
                 <div className="rounded-xl overflow-hidden h-[290px]">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={heroGrid3}
                     alt="Étape du projet 3"
                     className="w-full h-full object-cover"
@@ -243,7 +243,7 @@ const WorkDetail = () => {
               </FadeIn>
               <FadeIn delay={200}>
                 <div className="rounded-xl overflow-hidden h-[310px]">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={heroGrid4}
                     alt="Étape du projet 4"
                     className="w-full h-full object-cover"
@@ -310,11 +310,11 @@ const WorkDetail = () => {
                 <FadeIn className="h-[90%]">
                   <div className="relative h-full">
                     <div className="rounded-3xl h-full overflow-hidden">
-                      <img src={problem1} alt="Équipe LaboGraphie au travail" className="h-full object-cover" />
+                      <img loading="lazy" decoding="async" src={problem1} alt="Équipe LaboGraphie au travail" className="h-full object-cover" />
                     </div>
                     {/* Experience Badge */}
                     <div className="absolute -bottom-12 w-[240px] h-[240px] -left-12 border-8 border-background overflow-hidden rounded-xl text-white">
-                      <img src={problem2} alt="Équipe LaboGraphie au travail" className="h-full object-cover " />
+                      <img loading="lazy" decoding="async" src={problem2} alt="Équipe LaboGraphie au travail" className="h-full object-cover " />
                     </div>
                   </div>
                 </FadeIn>
@@ -327,11 +327,11 @@ const WorkDetail = () => {
                 <FadeIn>
                   <div className="relative">
                     <div className="rounded-3xl overflow-hidden">
-                      <img src={solution1} alt="Équipe LaboGraphie au travail" className="w-full h-auto object-cover" />
+                      <img loading="lazy" decoding="async" src={solution1} alt="Équipe LaboGraphie au travail" className="w-full h-auto object-cover" />
                     </div>
                     {/* Experience Badge */}
                     <div className="absolute -bottom-12 w-[240px] h-[240px] -right-12 border-8 border-background overflow-hidden rounded-xl text-white">
-                      <img src={solution2} alt="Équipe LaboGraphie au travail" className="h-full object-cover " />
+                      <img loading="lazy" decoding="async" src={solution2} alt="Équipe LaboGraphie au travail" className="h-full object-cover " />
                     </div>
                   </div>
                 </FadeIn>
