@@ -72,8 +72,8 @@ const App = () => (
         <TooltipProvider>
           <Sonner />
           <OfflineIndicator />
-          <FloatingWhatsApp />
           <BrowserRouter>
+            <FloatingWhatsApp />
             <div className="overflow-x-hidden w-full relative flex flex-col min-h-screen">
               <ScrollToTop />
               <Suspense fallback={<PageFallback />}>

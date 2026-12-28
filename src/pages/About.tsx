@@ -15,6 +15,7 @@ import FadeIn from "@/components/FadeIn";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { useCareers } from "@/hooks/useCareers";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { ArrowUpRight, Briefcase, CheckCircle2, Clock3, ExternalLink, Github, Heart, Linkedin, MapPin, Shield, ShieldCheck, Users, Zap } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
@@ -148,6 +149,7 @@ const FlipButton = ({
 
 const About = () => {
   const { t } = useTranslation();
+  usePageTitle(t("common.nav.about", "À propos"));
   const timelineRef = useRef<HTMLDivElement>(null);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [animatedYears, setAnimatedYears] = useState<Set<number>>(new Set());
