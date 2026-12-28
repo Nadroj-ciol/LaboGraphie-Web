@@ -5,12 +5,15 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
+import { useAuth } from "@/hooks/useAuth";
 import { JobApplication, useJobApplications, useUpdateJobApplication } from "@/hooks/useJobApplications";
 import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
-import { Building2, Download, ExternalLink, FileText, Linkedin, Loader2, Mail, Phone, Search } from "lucide-react";
+import { Building2, Download, ExternalLink, FileText, Linkedin, Loader2, Mail, MessageCircle, Phone, Save, Search, UserPlus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 // Préfixe posé par Career.tsx sur les CV envoyés vers le bucket privé
 // 'job_cvs' (par opposition à un lien externe Drive/Dropbox saisi
@@ -110,6 +113,9 @@ const statusColors: Record<string, "default" | "secondary" | "destructive" | "ou
 };
 
 const DashboardApplications = () => {
+  const { isAdmin, hasPermission } = useAuth();
+  const canWrite = hasPermission("applications_write");
+  const navigate = useNavigate();
   const { data: applications, isLoading } = useJobApplications();
   const updateApplication = useUpdateJobApplication();
 
@@ -117,6 +123,11 @@ const DashboardApplications = () => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [jobFilter, setJobFilter] = useState("all");
   const [selectedApp, setSelectedApp] = useState<JobApplication | null>(null);
+  const [adminNotesDraft, setAdminNotesDraft] = useState("");
+
+  useEffect(() => {
+    setAdminNotesDraft(selectedApp?.admin_notes || "");
+  }, [selectedApp]);
 
   const filteredApps = useMemo(() => {
     if (!applications) return [];
@@ -264,27 +275,57 @@ const DashboardApplications = () => {
                   Candidat(e) pour le poste : {selectedApp.job_title}
                 </SheetDescription>
                 
-                <div className="mt-4 flex items-center justify-between bg-muted p-4 rounded-xl">
-                  <span className="text-sm font-medium text-muted-foreground">Changer le statut :</span>
-                  <Select
-                    value={selectedApp.status}
-                    onValueChange={(value) => {
-                      updateApplication.mutate({ id: selectedApp.id, status: value });
-                      setSelectedApp({ ...selectedApp, status: value });
-                    }}
-                  >
-                    <SelectTrigger className="w-[180px] bg-card font-medium">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="pending">En attente</SelectItem>
-                      <SelectItem value="reviewed">Examinée</SelectItem>
-                      <SelectItem value="interviewed">Entretien prévu</SelectItem>
-                      <SelectItem value="hired">Recruté(e)</SelectItem>
-                      <SelectItem value="rejected">Refusé(e)</SelectItem>
-                    </SelectContent>
-                  </Select>
+                <div className="mt-4 flex items-center justify-between bg-muted p-4 rounded-xl gap-3">
+                  <span className="text-sm font-medium text-muted-foreground">
+                    {canWrite ? "Changer le statut :" : "Statut (lecture seule) :"}
+                  </span>
+                  {canWrite ? (
+                    <Select
+                      value={selectedApp.status}
+                      onValueChange={(value) => {
+                        updateApplication.mutate({ id: selectedApp.id, status: value });
+                        setSelectedApp({ ...selectedApp, status: value });
+                      }}
+                    >
+                      <SelectTrigger className="w-[180px] bg-card font-medium">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="pending">En attente</SelectItem>
+                        <SelectItem value="reviewed">Examinée</SelectItem>
+                        <SelectItem value="interviewed">Entretien prévu</SelectItem>
+                        <SelectItem value="hired">Recruté(e)</SelectItem>
+                        <SelectItem value="rejected">Refusé(e)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    getStatusBadge(selectedApp.status)
+                  )}
                 </div>
+
+                {selectedApp.status === "hired" && isAdmin && (
+                  <div className="mt-3 p-4 rounded-xl bg-green-500/10 border border-green-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="text-sm text-foreground">
+                      <strong>Candidat(e) retenu(e) !</strong> Vous pouvez lui attribuer un accès membre d'équipe dès qu'un compte est inscrit avec cet email.
+                    </div>
+                    <Button
+                      size="sm"
+                      className="gap-1.5 flex-shrink-0"
+                      onClick={() => {
+                        const params = new URLSearchParams({
+                          promoteEmail: selectedApp.email,
+                          jobTitle: selectedApp.job_title,
+                          applicationId: selectedApp.id,
+                        });
+                        setSelectedApp(null);
+                        navigate(`/dashboard/team?${params.toString()}`);
+                      }}
+                    >
+                      <UserPlus className="h-4 w-4" />
+                      Intégrer à l'équipe
+                    </Button>
+                  </div>
+                )}
               </SheetHeader>
 
               <div className="space-y-8">
@@ -301,10 +342,20 @@ const DashboardApplications = () => {
                     </div>
                     <div className="flex items-center gap-3 bg-muted/50 p-3 rounded-xl border border-border">
                       <Phone className="h-5 w-5 text-primary" />
-                      <div>
+                      <div className="flex-1 min-w-0">
                         <p className="text-xs text-muted-foreground">Téléphone</p>
                         <a href={`tel:${selectedApp.phone}`} className="text-sm font-medium hover:underline">{selectedApp.phone}</a>
                       </div>
+                      <a
+                        href={`https://wa.me/${selectedApp.phone.replace(/[^\d]/g, "")}?text=${encodeURIComponent(`Bonjour ${selectedApp.full_name}, nous revenons vers vous suite à votre candidature chez LaboGraphie pour le poste ${selectedApp.job_title}.`)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-2 rounded-full bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366] hover:text-white transition-colors"
+                        title="Contacter sur WhatsApp"
+                        aria-label="Contacter le candidat sur WhatsApp"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -354,6 +405,37 @@ const DashboardApplications = () => {
                   <div className="bg-muted border border-border rounded-xl p-6 flex flex-col items-center justify-center text-center">
                     <CVLink cvLink={selectedApp.cv_link} />
                   </div>
+                </div>
+
+                {/* Notes internes RH / Équipe */}
+                <div>
+                  <h3 className="text-sm font-bold text-foreground uppercase tracking-wider mb-3">
+                    Notes internes (non visibles par le candidat)
+                  </h3>
+                  <Textarea
+                    rows={3}
+                    disabled={!canWrite}
+                    placeholder={canWrite ? "Ajouter un compte-rendu d'entretien ou une appréciation..." : "Aucune note interne."}
+                    value={adminNotesDraft}
+                    onChange={(e) => setAdminNotesDraft(e.target.value)}
+                  />
+                  {canWrite && (
+                    <Button
+                      size="sm"
+                      className="mt-2 gap-1.5"
+                      disabled={updateApplication.isPending}
+                      onClick={() => {
+                        updateApplication.mutate({
+                          id: selectedApp.id,
+                          admin_notes: adminNotesDraft.trim() || null,
+                        });
+                        setSelectedApp({ ...selectedApp, admin_notes: adminNotesDraft.trim() || null });
+                      }}
+                    >
+                      <Save className="h-3.5 w-3.5" />
+                      Enregistrer la note
+                    </Button>
+                  )}
                 </div>
               </div>
             </>

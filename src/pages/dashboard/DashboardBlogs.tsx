@@ -68,7 +68,8 @@ const formats = [
 ];
 
 export default function DashboardBlogs() {
-  const { isAdmin, loading } = useAuth();
+  const { hasPermission, loading } = useAuth();
+  const canManageBlogs = hasPermission("blogs");
   const navigate = useLocalizedNavigate();
   const { data: blogs, isLoading } = useAllBlogs();
   const createBlog = useCreateBlog();
@@ -92,10 +93,10 @@ export default function DashboardBlogs() {
   });
 
   useEffect(() => {
-    if (!loading && !isAdmin) {
+    if (!loading && !canManageBlogs) {
       navigate("/dashboard");
     }
-  }, [isAdmin, loading, navigate]);
+  }, [canManageBlogs, loading, navigate]);
 
   const resetForm = () => {
     setFormData({
@@ -181,7 +182,7 @@ export default function DashboardBlogs() {
     });
   }, [blogs, searchQuery, filterCategory]);
 
-  if (!isAdmin) return null;
+  if (!canManageBlogs) return null;
 
   return (
     <div className="space-y-6">

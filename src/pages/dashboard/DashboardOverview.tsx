@@ -359,11 +359,12 @@ function UserOverview() {
 }
 
 export default function DashboardOverview() {
-  const { isAdmin, loading } = useAuth();
+  const { hasPermission, loading } = useAuth();
+  const canViewTeamOverview = hasPermission("overview");
 
   return (
     <>
-      {!loading && (isAdmin ? <AdminOverview /> : <UserOverview />)}
+      {!loading && (canViewTeamOverview ? <AdminOverview /> : <UserOverview />)}
     </>
   );
 }

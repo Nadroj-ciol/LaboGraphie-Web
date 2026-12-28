@@ -26,7 +26,8 @@ const statusColors: Record<string, string> = {
 };
 
 export default function DashboardContacts() {
-  const { isAdmin, loading } = useAuth();
+  const { hasPermission, loading } = useAuth();
+  const canManageContacts = hasPermission("contacts");
   const navigate = useLocalizedNavigate();
   const { data: contacts, isLoading } = useAllContacts();
   const updateContactStatus = useUpdateContactStatus();
@@ -38,10 +39,10 @@ export default function DashboardContacts() {
   );
 
   useEffect(() => {
-    if (!loading && !isAdmin) {
+    if (!loading && !canManageContacts) {
       navigate("/dashboard");
     }
-  }, [isAdmin, loading, navigate]);
+  }, [canManageContacts, loading, navigate]);
 
   const handleDeleteContact = async (id: string) => {
 
@@ -62,7 +63,7 @@ export default function DashboardContacts() {
     }
   };
 
-  if (!isAdmin) return null;
+  if (!canManageContacts) return null;
 
   return (
     <div className="space-y-6">
