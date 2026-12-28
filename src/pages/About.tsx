@@ -4,6 +4,7 @@ import vision from "@/assets/real-work-acuvera.webp";
 import profile1 from "@/assets/profile-1.png";
 import jordanPortrait from "@/assets/jordan-cutout.webp";
 import profile3 from "@/assets/profile-3.png";
+import melaniePortrait from "@/assets/melanie-cutout.webp";
 import heroGrid1 from "@/assets/real-branding-3d.webp";
 import heroGrid2 from "@/assets/service-web-mobile.webp";
 import heroGrid3 from "@/assets/formations-pro-workshop.webp";
@@ -41,7 +42,7 @@ interface TeamMember {
   linkedinUrl?: string;
 }
 
-const getTeamMembers = (t: (key: string) => string): TeamMember[] => [{
+const getFounders = (t: (key: string) => string): TeamMember[] => [{
   name: "FUNGA BIADJEU Brinda",
   role: t("about.teamBrindaRole"),
   bio: t("about.teamBrindaBio"),
@@ -66,6 +67,67 @@ const getTeamMembers = (t: (key: string) => string): TeamMember[] => [{
   // Rouge carmin assorti à son bandeau (fait ressortir son gilet jaune vif)
   hoverBgClass: "group-hover:bg-[#DC2626] group-active:bg-[#DC2626]",
 }];
+
+const getEngineeringTeam = (t: (key: string) => string): TeamMember[] => [{
+  name: "TOUNKO Mélanie",
+  role: t("about.teamMelanieRole"),
+  bio: t("about.teamMelanieBio"),
+  image: melaniePortrait,
+  // Bleu rayé inspiré de sa chemise lors de la journée d'équipe
+  hoverBgClass: "group-hover:bg-[#6B85B0] group-active:bg-[#6B85B0]",
+}];
+
+const TeamMemberCard = ({ member, t }: { member: TeamMember; t: (key: string) => string }) => (
+  <div className="bg-background rounded-2xl p-6 transition-all duration-300 group h-full flex flex-col border border-border/50">
+    <div className={`rounded-xl overflow-hidden mb-4 bg-muted transition-colors duration-500 ${member.hoverBgClass}`}>
+      <img src={member.image} alt={member.name} className="w-full h-[460px] object-cover object-top group-hover:scale-105 transition-all duration-300" />
+    </div>
+    <h5 className="text-secondary font-bold transition-colors">{member.name}</h5>
+    <p className="text-muted-foreground text-base transition-colors">{member.role}</p>
+    {member.bio && (
+      <p className="text-muted-foreground/90 text-sm mt-3 leading-relaxed">
+        {member.bio}
+      </p>
+    )}
+    {(member.portfolioUrl || member.githubUrl || member.linkedinUrl) && (
+      <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-border/60">
+        {member.portfolioUrl && (
+          <a
+            href={member.portfolioUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground text-xs font-semibold transition-colors"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            {t("about.viewPortfolio")}
+          </a>
+        )}
+        {member.githubUrl && (
+          <a
+            href={member.githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`GitHub ${member.name}`}
+            className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-muted text-foreground/80 hover:bg-primary hover:text-primary-foreground transition-colors"
+          >
+            <Github className="h-4 w-4" />
+          </a>
+        )}
+        {member.linkedinUrl && (
+          <a
+            href={member.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`LinkedIn ${member.name}`}
+            className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-muted text-foreground/80 hover:bg-primary hover:text-primary-foreground transition-colors"
+          >
+            <Linkedin className="h-4 w-4" />
+          </a>
+        )}
+      </div>
+    )}
+  </div>
+);
 
 const FlipButton = ({
   children
@@ -339,58 +401,60 @@ const About = () => {
             <h2 className="text-primary">{t("about.teamTitle")}</h2>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-            {getTeamMembers(t).map((member, index) => <FadeIn key={index} delay={index * 80} className="h-full">
-              <div className="bg-background rounded-2xl p-6 transition-all duration-300 group h-full flex flex-col">
-                <div className={`rounded-xl overflow-hidden mb-4 bg-muted transition-colors duration-500 ${member.hoverBgClass}`}>
-                  <img src={member.image} alt={member.name} className="w-full h-[460px] object-cover object-top group-hover:scale-105 transition-all duration-300" />
+          {/* Niveau 1 : Direction & Co-fondateurs */}
+          <div className="mb-14">
+            <div className="flex items-center justify-center gap-4 mb-8">
+              <div className="h-px w-12 bg-border" />
+              <span className="text-xs font-bold uppercase tracking-widest text-primary/80 px-4 py-1.5 rounded-full bg-background border border-border">
+                {t("about.teamLeadershipLabel")}
+              </span>
+              <div className="h-px w-12 bg-border" />
+            </div>
+
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {getFounders(t).map((member, index) => (
+                <FadeIn key={member.name} delay={index * 80} className="h-full">
+                  <TeamMemberCard member={member} t={t} />
+                </FadeIn>
+              ))}
+            </div>
+          </div>
+
+          {/* Connecteur hiérarchique */}
+          <div className="flex flex-col items-center mb-10" aria-hidden="true">
+            <div className="w-0.5 h-8 bg-border" />
+            <div className="w-2.5 h-2.5 rounded-full bg-secondary" />
+            <div className="w-0.5 h-6 bg-border" />
+          </div>
+
+          {/* Niveau 2 : Pôle Ingénierie & Équipe */}
+          <div className="mb-14">
+            <div className="flex items-center justify-center gap-4 mb-8">
+              <div className="h-px w-12 bg-border" />
+              <span className="text-xs font-bold uppercase tracking-widest text-secondary px-4 py-1.5 rounded-full bg-background border border-border">
+                {t("about.teamEngineeringLabel")}
+              </span>
+              <div className="h-px w-12 bg-border" />
+            </div>
+
+            {(() => {
+              const engineeringTeam = getEngineeringTeam(t);
+              const gridClass =
+                engineeringTeam.length === 1
+                  ? "max-w-md mx-auto"
+                  : engineeringTeam.length === 2
+                    ? "grid md:grid-cols-2 gap-6 max-w-4xl mx-auto"
+                    : "grid md:grid-cols-2 lg:grid-cols-3 gap-6";
+              return (
+                <div className={gridClass}>
+                  {engineeringTeam.map((member, index) => (
+                    <FadeIn key={member.name} delay={index * 80} className="h-full">
+                      <TeamMemberCard member={member} t={t} />
+                    </FadeIn>
+                  ))}
                 </div>
-                <h5 className="text-secondary font-bold transition-colors">{member.name}</h5>
-                <p className="text-muted-foreground text-base transition-colors">{member.role}</p>
-                {member.bio && (
-                  <p className="text-muted-foreground/90 text-sm mt-3 leading-relaxed">
-                    {member.bio}
-                  </p>
-                )}
-                {(member.portfolioUrl || member.githubUrl || member.linkedinUrl) && (
-                  <div className="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-border/60">
-                    {member.portfolioUrl && (
-                      <a
-                        href={member.portfolioUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground text-xs font-semibold transition-colors"
-                      >
-                        <ExternalLink className="h-3.5 w-3.5" />
-                        {t("about.viewPortfolio")}
-                      </a>
-                    )}
-                    {member.githubUrl && (
-                      <a
-                        href={member.githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`GitHub ${member.name}`}
-                        className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-muted text-foreground/80 hover:bg-primary hover:text-primary-foreground transition-colors"
-                      >
-                        <Github className="h-4 w-4" />
-                      </a>
-                    )}
-                    {member.linkedinUrl && (
-                      <a
-                        href={member.linkedinUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={`LinkedIn ${member.name}`}
-                        className="inline-flex items-center justify-center h-8 w-8 rounded-full bg-muted text-foreground/80 hover:bg-primary hover:text-primary-foreground transition-colors"
-                      >
-                        <Linkedin className="h-4 w-4" />
-                      </a>
-                    )}
-                  </div>
-                )}
-              </div>
-            </FadeIn>)}
+              );
+            })()}
           </div>
           <Link to={"/career"} className="flex items-center justify-center">
             <FlipButton>{t("about.joinTeam")}</FlipButton>

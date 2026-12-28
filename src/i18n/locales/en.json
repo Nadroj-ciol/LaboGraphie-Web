@@ -1056,7 +1056,7 @@
       },
       {
         "title": "LaboGraphie today",
-        "description": "Based in Bastos, Yaoundé, we've delivered over 100 projects and provide lasting support to our clients through our IT and network maintenance."
+        "description": "Based in Bastos, Yaoundé, we have delivered over 100 projects and our team is growing with the arrival of TOUNKO Mélanie. Flagship initiatives such as Baobab RSD for RSD Institute and Petit Colis reflect our blend of software engineering and field execution."
       }
     ],
     "valuesLabel": "Values",
@@ -1106,7 +1106,7 @@
     "teamLabel": "Our Team",
     "teamTitle": "Meet our team of experts",
     "teamBrindaRole": "Co-founder & Chief Technology Officer (CTO)",
-    "teamBrindaBio": "Leads technology vision, software engineering quality, and technical infrastructure across platforms built by LaboGraphie.",
+    "teamBrindaBio": "Leads technology vision, software engineering quality, and technical infrastructure across LaboGraphie platforms, including the Petit Colis project.",
     "teamJordanRole": "Founder & CEO · Full-Stack Developer & Graphic Designer",
     "teamJordanBio": "Software Engineering Technologist (IUT of Douala), Google-certified in Digital Marketing. Architect of production software, ERPs, and visual identities.",
     "teamYvannaRole": "Co-founder · Chief Marketing Officer & Product Manager",
@@ -1120,7 +1120,11 @@
     "missionVisionTitleLine1": "Turning your digital",
     "missionVisionTitleLine2": "ambitions into reality",
     "careersTitleLine1": "Opportunities to",
-    "careersTitleLine2": "join our team"
+    "careersTitleLine2": "join our team",
+    "teamLeadershipLabel": "Leadership & Co-founders",
+    "teamEngineeringLabel": "Engineering & Team",
+    "teamMelanieRole": "Full-Stack Developer · Software Engineering & Databases",
+    "teamMelanieBio": "Siantou Institute alumna (2nd place at the first Calend'Art Olympiads), holding a BTS and a Bachelor of Technology in Software Engineering and Databases (IUT of Douala). Currently co-building Baobab RSD for RSD Institute NGO while also supporting field deployments in maintenance, networking, and development."
   },
   "auth": {
     "emailInvalid": "Please enter a valid email address",

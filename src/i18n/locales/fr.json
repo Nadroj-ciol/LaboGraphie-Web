@@ -1056,7 +1056,7 @@
       },
       {
         "title": "LaboGraphie aujourd'hui",
-        "description": "Installés à Bastos, Yaoundé, nous avons livré plus de 100 projets et accompagnons durablement nos clients grâce à notre maintenance IT et réseau."
+        "description": "Installés à Bastos, Yaoundé, nous avons livré plus de 100 projets et l'équipe s'agrandit avec l'arrivée de TOUNKO Mélanie. Nos chantiers phares du moment, comme Baobab RSD pour RSD Institute et Petit Colis, illustrent notre capacité à allier ingénierie logicielle et présence terrain."
       }
     ],
     "valuesLabel": "Valeurs",
@@ -1106,7 +1106,7 @@
     "teamLabel": "Notre équipe",
     "teamTitle": "Rencontrez notre équipe d'experts",
     "teamBrindaRole": "Co-fondatrice & Directrice Technique (CTO)",
-    "teamBrindaBio": "Pilote la vision technologique, la qualité logicielle et l'infrastructure technique des plateformes conçues par LaboGraphie.",
+    "teamBrindaBio": "Pilote la vision technologique, la qualité logicielle et l'infrastructure technique des plateformes conçues par LaboGraphie, notamment le projet Petit Colis.",
     "teamJordanRole": "Fondateur & CEO · Développeur Full-Stack & Infographe",
     "teamJordanBio": "Technologue en Génie Logiciel (IUT de Douala), certifié en marketing digital (Google). Concepteur d'architectures logicielles, d'ERP et d'identités visuelles en production.",
     "teamYvannaRole": "Co-fondatrice · Directrice Marketing & Product Manager",
@@ -1120,7 +1120,11 @@
     "missionVisionTitleLine1": "Transformer vos ambitions",
     "missionVisionTitleLine2": "digitales en réalité",
     "careersTitleLine1": "Opportunités de",
-    "careersTitleLine2": "rejoindre notre équipe"
+    "careersTitleLine2": "rejoindre notre équipe",
+    "teamLeadershipLabel": "Direction & Co-fondateurs",
+    "teamEngineeringLabel": "Pôle Ingénierie & Équipe",
+    "teamMelanieRole": "Développeuse Full-Stack · Génie Logiciel & Bases de Données",
+    "teamMelanieBio": "Ancienne de l'Institut Siantou (2e aux premières Olympiades Calend'Art), titulaire d'un BTS et d'une Licence de Technologue en Génie Logiciel et Bases de Données (IUT de Douala). Co-développe actuellement Baobab RSD pour l'ONG RSD Institute et intervient aussi sur le terrain en maintenance, réseau et développement."
   },
   "auth": {
     "emailInvalid": "Veuillez saisir une adresse e-mail valide",
