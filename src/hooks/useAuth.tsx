@@ -111,8 +111,9 @@ export const useAuth = () => {
   };
 
   const resetPassword = async (email: string) => {
+    const lang = document.documentElement.lang === "en" ? "en" : "fr";
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/update-password`,
+      redirectTo: `${window.location.origin}/${lang}/update-password`,
     });
     return { error };
   };

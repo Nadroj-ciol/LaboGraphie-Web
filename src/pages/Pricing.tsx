@@ -9,6 +9,7 @@ import { useLocalizedNavigate } from "@/hooks/useLocalizedNavigate";
 import { useExchangeRates, DEFAULT_EXCHANGE_RATES, type ExchangeRates } from "@/hooks/usePricing";
 import { type Currency, formatCurrency } from "@/lib/currency";
 import { useTranslation } from "react-i18next";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 
 // FlipButton component
@@ -195,6 +196,7 @@ const FAQItem = ({
 
 const Pricing = () => {
   const { t } = useTranslation();
+  usePageTitle(t("common.nav.pricing", "Tarifs"));
   const navigate = useLocalizedNavigate();
   const { data: exchangeRates = DEFAULT_EXCHANGE_RATES } = useExchangeRates();
   const [activeTab, setActiveTab] = useState<"residential" | "commercial">(

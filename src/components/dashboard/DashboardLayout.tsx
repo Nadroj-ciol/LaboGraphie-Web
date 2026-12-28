@@ -25,7 +25,7 @@ export function DashboardLayout() {
   useEffect(() => {
     if (loading) return;
     if (!user) {
-      navigate("/auth", { replace: true });
+      navigate("/auth", { replace: true, state: { from: location.pathname } });
       return;
     }
     // Client-side admin guard (defense-in-depth; RLS is the real enforcer).

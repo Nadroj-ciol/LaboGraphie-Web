@@ -1,6 +1,7 @@
 import { site } from "@/data/site";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router-dom";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./ui/tooltip";
 
 const WhatsAppIcon = ({ className }: { className?: string }) => (
@@ -16,6 +17,7 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
 
 const FloatingWhatsApp = () => {
   const { t } = useTranslation();
+  const location = useLocation();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -24,7 +26,8 @@ const FloatingWhatsApp = () => {
     return () => clearTimeout(timer);
   }, []);
 
-  if (!isVisible) return null;
+  // Ne pas superposer le bouton WhatsApp aux contrôles du tableau de bord
+  if (!isVisible || location.pathname.startsWith("/dashboard")) return null;
 
   return (
     <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-[100] animate-in fade-in slide-in-from-bottom-5 duration-500">
@@ -35,6 +38,7 @@ const FloatingWhatsApp = () => {
               href={site.whatsapp}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={t("common.whatsapp.needHelp")}
               className="group flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg hover:bg-[#20bd5a] hover:scale-110 hover:-translate-y-1 transition-all duration-300 relative"
             >
               <div className="absolute inset-0 rounded-full bg-[#25D366] opacity-40 animate-ping group-hover:animate-none" style={{ animationDuration: '3s' }} />

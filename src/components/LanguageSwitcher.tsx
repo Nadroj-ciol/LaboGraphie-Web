@@ -14,7 +14,7 @@ interface LanguageSwitcherProps {
   className?: string;
 }
 
-/** Sélecteur FR/EN — pilule à deux segments, dans le même esprit visuel
+/** Sélecteur FR/EN - pilule à deux segments, dans le même esprit visuel
  * que ThemeToggle. Change la langue et, si on est sur une page publique
  * ("/:lang/..."), navigue vers l'équivalent dans l'autre langue. */
 export function LanguageSwitcher({ isDark = false, className = "" }: LanguageSwitcherProps) {

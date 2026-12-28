@@ -14,7 +14,7 @@ import { useEffect, useMemo, useState } from "react";
 
 // Préfixe posé par Career.tsx sur les CV envoyés vers le bucket privé
 // 'job_cvs' (par opposition à un lien externe Drive/Dropbox saisi
-// manuellement, ou à un ancien CV en base64 — legacy).
+// manuellement, ou à un ancien CV en base64 - legacy).
 const STORAGE_CV_PREFIX = "storage://job_cvs/";
 
 /** Affiche le lien de téléchargement d'un CV, quel que soit son format

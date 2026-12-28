@@ -4,6 +4,7 @@ import FadeIn from "@/components/FadeIn";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { usePublishedBlogs } from "@/hooks/useBlogs";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
@@ -18,13 +19,21 @@ const CATEGORY_LABEL_KEYS: Record<string, string> = {
   "Récents": "blog.list.categoryRecent",
   "Populaires": "blog.list.categoryPopular",
 };
-const categories = ["Tous", "Récents", "Populaires", "Design & Branding", "Marketing Digital", "Cyber-sécurité", "Maintenance", "Réseau", "Histoire"];
+const STATIC_FILTERS = ["Tous", "Récents", "Populaires"];
 
 const Blog = () => {
   const { t, i18n } = useTranslation();
+  usePageTitle(t("common.nav.blog", "Blog"));
   const dateLocale = i18n.language === "en" ? "en-US" : "fr-FR";
   const [activeCategory, setActiveCategory] = useState("Tous");
   const { data: blogs, isLoading } = usePublishedBlogs();
+
+  const categories = useMemo(() => {
+    const dynamicCats = Array.from(
+      new Set((blogs || []).map((b) => b.category).filter((c): c is string => Boolean(c && c.trim())))
+    );
+    return [...STATIC_FILTERS, ...dynamicCats];
+  }, [blogs]);
 
   const featuredPost = useMemo(() => {
     return blogs?.find((b) => b.is_featured) || blogs?.[0];

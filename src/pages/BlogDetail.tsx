@@ -5,6 +5,8 @@ import FadeIn from "@/components/FadeIn";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import { useBlog, usePublishedBlogs } from "@/hooks/useBlogs";
+import { usePageTitle } from "@/hooks/usePageTitle";
+import { buildBlogSharePayload } from "@/lib/socialShare";
 import DOMPurify from "dompurify";
 import { Facebook, Twitter, Linkedin, Link2, MessageCircle, Send } from "lucide-react";
 import { useParams } from "react-router-dom";
@@ -18,6 +20,7 @@ const BlogDetail = () => {
   const { slug } = useParams();
   const { data: post, isLoading } = useBlog(slug || "");
   const { data: allBlogs } = usePublishedBlogs();
+  usePageTitle(post?.title);
 
   const relatedPosts = allBlogs?.filter((p) => p.slug !== slug).slice(0, 3) || [];
 
@@ -50,17 +53,17 @@ const BlogDetail = () => {
     year: 'numeric'
   });
 
+  const sharePayload = buildBlogSharePayload(post, i18n.language);
+
   const handleCopyLink = () => {
-    navigator.clipboard.writeText(window.location.href);
+    navigator.clipboard.writeText(sharePayload.url);
     toast.success(t("blog.detail.linkCopied"));
   };
-
-  const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
-  const shareTitle = post.title;
 
   return (
     <div className="min-h-screen bg-background">
       <Header />
+      <main>
 
       {/* Hero Section */}
       <FadeIn>
@@ -154,54 +157,61 @@ const BlogDetail = () => {
                 <span className="text-secondary text-base font-bold">{t("blog.detail.shareTitle")}</span>
                 <div className="flex flex-wrap justify-center gap-3">
                   <a
-                    href={`https://wa.me/?text=${encodeURIComponent(shareTitle + " : " + currentUrl)}`}
+                    href={`https://wa.me/?text=${encodeURIComponent(sharePayload.whatsappMessage)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-12 h-12 rounded-full bg-background flex items-center justify-center text-slate-500 hover:bg-[#25D366] hover:text-white transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                     title={t("blog.detail.shareWhatsapp")}
+                    aria-label={t("blog.detail.shareWhatsapp")}
                   >
                     <MessageCircle className="h-5 w-5" />
                   </a>
                   <a
-                    href={`https://t.me/share/url?url=${encodeURIComponent(currentUrl)}&text=${encodeURIComponent(shareTitle)}`}
+                    href={`https://t.me/share/url?url=${encodeURIComponent(sharePayload.url)}&text=${encodeURIComponent(sharePayload.telegramText)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-12 h-12 rounded-full bg-background flex items-center justify-center text-slate-500 hover:bg-[#0088cc] hover:text-white transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                     title={t("blog.detail.shareTelegram")}
+                    aria-label={t("blog.detail.shareTelegram")}
                   >
                     <Send className="h-5 w-5" />
                   </a>
                   <a
-                    href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(currentUrl)}&text=${encodeURIComponent(shareTitle)}`}
+                    href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(sharePayload.url)}&text=${encodeURIComponent(sharePayload.twitterText)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-12 h-12 rounded-full bg-background flex items-center justify-center text-slate-500 hover:bg-[#1DA1F2] hover:text-white transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                     title={t("blog.detail.shareTwitter")}
+                    aria-label={t("blog.detail.shareTwitter")}
                   >
                     <Twitter className="h-5 w-5" />
                   </a>
                   <a
-                    href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(currentUrl)}`}
+                    href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(sharePayload.url)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-12 h-12 rounded-full bg-background flex items-center justify-center text-slate-500 hover:bg-[#1877F2] hover:text-white transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                     title={t("blog.detail.shareFacebook")}
+                    aria-label={t("blog.detail.shareFacebook")}
                   >
                     <Facebook className="h-5 w-5" />
                   </a>
                   <a
-                    href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(currentUrl)}`}
+                    href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(sharePayload.url)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-12 h-12 rounded-full bg-background flex items-center justify-center text-slate-500 hover:bg-[#0A66C2] hover:text-white transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                     title={t("blog.detail.shareLinkedin")}
+                    aria-label={t("blog.detail.shareLinkedin")}
                   >
                     <Linkedin className="h-5 w-5" />
                   </a>
                   <button
+                    type="button"
                     onClick={handleCopyLink}
                     className="w-12 h-12 rounded-full bg-background flex items-center justify-center text-slate-500 hover:bg-slate-800 hover:text-white transition-all shadow-sm hover:shadow-md hover:-translate-y-1 cursor-pointer"
                     title={t("blog.detail.copyLink")}
+                    aria-label={t("blog.detail.copyLink")}
                   >
                     <Link2 className="h-5 w-5" />
                   </button>
@@ -253,6 +263,7 @@ const BlogDetail = () => {
       <FadeIn>
         <CTA />
       </FadeIn>
+      </main>
       <Footer />
     </div>
   );

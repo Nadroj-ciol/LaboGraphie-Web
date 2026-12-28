@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/useAuth";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useCareerBySlug, useCareers } from "@/hooks/useCareers";
 import { useCreateJobApplication } from "@/hooks/useJobApplications";
 import { useUserProfile } from "@/hooks/useUserProfile";
@@ -23,6 +24,7 @@ const CV_ALLOWED_EXTENSIONS = [".pdf", ".doc", ".docx", ".rtf", ".txt"];
 
 const Career = () => {
   const { t } = useTranslation();
+  usePageTitle(t("common.nav.careers", "Carrières"));
   const { slug } = useParams();
 
   // Validation schemas (dépendent de t, donc définis dans le composant)

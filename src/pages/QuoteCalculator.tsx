@@ -23,6 +23,7 @@ import { useSearchParams } from "react-router-dom";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
 import { useLocalizedNavigate } from "@/hooks/useLocalizedNavigate";
 import { useTranslation } from "react-i18next";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { toast } from "sonner";
 
 import { useServicePricing, useExchangeRates, DEFAULT_EXCHANGE_RATES } from "@/hooks/usePricing";
@@ -48,6 +49,7 @@ interface ComplexityOptionText {
 
 const QuoteCalculator = () => {
   const { t } = useTranslation();
+  usePageTitle(t("quote.heroTitle", "Calculateur de devis"));
   const navigate = useLocalizedNavigate();
   const { user, isAdmin } = useAuth();
   const { data: profile } = useUserProfile(user?.id);

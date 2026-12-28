@@ -1,5 +1,6 @@
-import { Share2, MessageCircle, Send, Twitter, Link2 } from "lucide-react";
+import { Share2, MessageCircle, Send, Twitter, Link2, Facebook, Linkedin } from "lucide-react";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,6 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Blog } from "@/hooks/useBlogs";
+import { buildBlogSharePayload } from "@/lib/socialShare";
 
 interface ShareMenuProps {
   post: Blog;
@@ -14,53 +16,94 @@ interface ShareMenuProps {
 }
 
 export const ShareMenu = ({ post, className }: ShareMenuProps) => {
-  const currentUrl = typeof window !== 'undefined' ? `${window.location.origin}/blog/${post.slug}` : '';
-  const shareTitle = post.title;
+  const { i18n, t } = useTranslation();
+  const payload = buildBlogSharePayload(post, i18n.language);
 
   const handleCopyLink = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    navigator.clipboard.writeText(currentUrl);
-    toast.success("Lien copié dans le presse-papiers !");
+    navigator.clipboard.writeText(payload.url);
+    toast.success(t("blog.detail.linkCopied", "Lien copié dans le presse-papiers !"));
   };
 
   return (
     <div onClick={(e) => e.stopPropagation()} className={className}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button 
+          <button
+            type="button"
             className="w-10 h-10 bg-background/90 backdrop-blur-sm shadow-sm rounded-full flex items-center justify-center text-foreground hover:text-tertiary-foreground hover:bg-tertiary transition-all cursor-pointer"
-            title="Partager l'article"
+            title={t("blog.detail.shareTitle", "Partager l'article")}
+            aria-label={`${t("blog.detail.shareTitle", "Partager l'article")} : ${post.title}`}
           >
             <Share2 className="w-4 h-4" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56 rounded-xl p-2 z-50">
+        <DropdownMenuContent align="end" className="w-60 rounded-xl p-2 z-50">
           <DropdownMenuItem asChild className="cursor-pointer mb-1 hover:bg-[#25D366]/10 hover:text-[#25D366]">
-            <a href={`https://wa.me/?text=${encodeURIComponent(shareTitle + " : " + currentUrl)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 w-full">
+            <a
+              href={`https://wa.me/?text=${encodeURIComponent(payload.whatsappMessage)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 w-full"
+            >
               <MessageCircle className="w-4 h-4" />
               <span>WhatsApp</span>
             </a>
           </DropdownMenuItem>
-          
+
+          <DropdownMenuItem asChild className="cursor-pointer mb-1 hover:bg-[#0A66C2]/10 hover:text-[#0A66C2]">
+            <a
+              href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(payload.url)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 w-full"
+            >
+              <Linkedin className="w-4 h-4" />
+              <span>LinkedIn</span>
+            </a>
+          </DropdownMenuItem>
+
+          <DropdownMenuItem asChild className="cursor-pointer mb-1 hover:bg-[#1877F2]/10 hover:text-[#1877F2]">
+            <a
+              href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(payload.url)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 w-full"
+            >
+              <Facebook className="w-4 h-4" />
+              <span>Facebook</span>
+            </a>
+          </DropdownMenuItem>
+
           <DropdownMenuItem asChild className="cursor-pointer mb-1 hover:bg-[#0088cc]/10 hover:text-[#0088cc]">
-            <a href={`https://t.me/share/url?url=${encodeURIComponent(currentUrl)}&text=${encodeURIComponent(shareTitle)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 w-full">
+            <a
+              href={`https://t.me/share/url?url=${encodeURIComponent(payload.url)}&text=${encodeURIComponent(payload.telegramText)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 w-full"
+            >
               <Send className="w-4 h-4" />
               <span>Telegram</span>
             </a>
           </DropdownMenuItem>
 
           <DropdownMenuItem asChild className="cursor-pointer mb-1 hover:bg-[#1DA1F2]/10 hover:text-[#1DA1F2]">
-            <a href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(currentUrl)}&text=${encodeURIComponent(shareTitle)}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 w-full">
+            <a
+              href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(payload.url)}&text=${encodeURIComponent(payload.twitterText)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 w-full"
+            >
               <Twitter className="w-4 h-4" />
               <span>X (Twitter)</span>
             </a>
           </DropdownMenuItem>
 
-          <DropdownMenuItem onClick={handleCopyLink} className="cursor-pointer hover:bg-slate-100">
+          <DropdownMenuItem onClick={handleCopyLink} className="cursor-pointer hover:bg-muted">
             <div className="flex items-center gap-3 w-full">
-              <Link2 className="w-4 h-4 text-slate-600" />
-              <span>Copier le lien (TikTok...)</span>
+              <Link2 className="w-4 h-4 text-muted-foreground" />
+              <span>{t("blog.detail.copyLink", "Copier le lien")}</span>
             </div>
           </DropdownMenuItem>
         </DropdownMenuContent>
