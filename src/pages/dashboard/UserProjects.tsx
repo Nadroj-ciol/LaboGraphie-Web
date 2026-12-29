@@ -7,13 +7,13 @@ import { useAuth } from "@/hooks/useAuth";
 import { PROJECT_STATUS_META, ProjectStatus, useUserProjects } from "@/hooks/useProjects";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
+import { WhatsAppIcon } from "@/components/BrandIcons";
 import {
   Calendar,
   CheckCircle2,
   Circle,
   ExternalLink,
   FolderKanban,
-  MessageCircle,
   Plus,
 } from "lucide-react";
 
@@ -176,7 +176,7 @@ export default function UserProjects() {
                         rel="noopener noreferrer"
                       >
                         <Button size="sm" className="gap-1.5 rounded-full bg-[#25D366] hover:bg-[#20bd5a] text-white">
-                          <MessageCircle className="h-3.5 w-3.5" />
+                          <WhatsAppIcon className="h-3.5 w-3.5" />
                           Écrire à l'équipe
                         </Button>
                       </a>

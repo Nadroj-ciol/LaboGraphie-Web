@@ -1,7 +1,8 @@
 import Logo from "@/components/Logo";
 import { site } from "@/data/site";
 import { Button } from "@/components/ui/button";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { WhatsAppIcon } from "@/components/BrandIcons";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
 import { useTranslation } from "react-i18next";
 
@@ -111,7 +112,7 @@ const Footer = () => {
               <a href={site.phoneHref} className="text-white/60 hover:text-tertiary transition-colors text-sm">{site.phone}</a>
             </li>
             <li className="flex items-start gap-3">
-              <MessageCircle className="h-5 w-5 text-tertiary flex-shrink-0 mt-0.5" />
+              <WhatsAppIcon className="h-5 w-5 text-[#25D366] flex-shrink-0 mt-0.5" />
               <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="text-white/60 hover:text-tertiary transition-colors text-sm">
                 WhatsApp : +237 679 27 94 47
               </a>
