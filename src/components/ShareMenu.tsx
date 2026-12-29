@@ -1,4 +1,5 @@
-import { Share2, MessageCircle, Send, Twitter, Link2, Facebook, Linkedin, Image as ImageIcon } from "lucide-react";
+import { FacebookIcon, LinkedInIcon, TelegramIcon, WhatsAppIcon, XIcon } from "@/components/BrandIcons";
+import { Share2, Link2, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import {
@@ -66,7 +67,7 @@ export const ShareMenu = ({ post, className }: ShareMenuProps) => {
               rel="noopener noreferrer"
               className="flex items-center gap-3 w-full"
             >
-              <MessageCircle className="w-4 h-4" />
+              <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
               <span>WhatsApp</span>
             </a>
           </DropdownMenuItem>
@@ -78,7 +79,7 @@ export const ShareMenu = ({ post, className }: ShareMenuProps) => {
               rel="noopener noreferrer"
               className="flex items-center gap-3 w-full"
             >
-              <Linkedin className="w-4 h-4" />
+              <LinkedInIcon className="w-4 h-4 text-[#0A66C2]" />
               <span>LinkedIn</span>
             </a>
           </DropdownMenuItem>
@@ -90,7 +91,7 @@ export const ShareMenu = ({ post, className }: ShareMenuProps) => {
               rel="noopener noreferrer"
               className="flex items-center gap-3 w-full"
             >
-              <Facebook className="w-4 h-4" />
+              <FacebookIcon className="w-4 h-4 text-[#1877F2]" />
               <span>Facebook</span>
             </a>
           </DropdownMenuItem>
@@ -102,19 +103,19 @@ export const ShareMenu = ({ post, className }: ShareMenuProps) => {
               rel="noopener noreferrer"
               className="flex items-center gap-3 w-full"
             >
-              <Send className="w-4 h-4" />
+              <TelegramIcon className="w-4 h-4 text-[#0088cc]" />
               <span>Telegram</span>
             </a>
           </DropdownMenuItem>
 
-          <DropdownMenuItem asChild className="cursor-pointer mb-1 hover:bg-[#1DA1F2]/10 hover:text-[#1DA1F2]">
+          <DropdownMenuItem asChild className="cursor-pointer mb-1 hover:bg-foreground/10 hover:text-foreground">
             <a
               href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(payload.url)}&text=${encodeURIComponent(payload.twitterText)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-3 w-full"
             >
-              <Twitter className="w-4 h-4" />
+              <XIcon className="w-4 h-4" />
               <span>X (Twitter)</span>
             </a>
           </DropdownMenuItem>

@@ -2,7 +2,8 @@ import CTA from "@/components/CTA";
 import FadeIn from "@/components/FadeIn";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import { Check, CheckCircle2, Facebook, Instagram, Linkedin, Twitter } from "lucide-react";
+import { FacebookIcon, LinkedInIcon, WhatsAppIcon, XIcon } from "@/components/BrandIcons";
+import { Check, CheckCircle2 } from "lucide-react";
 import { useParams } from "react-router-dom";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
 import { useTranslation } from "react-i18next";
@@ -185,17 +186,41 @@ const WorkDetail = () => {
                     <div>
                       <span className="text-foreground text-2xl font-bold block mb-3">{t("work.detail.share")}</span>
                       <div className="flex gap-3">
-                        <a href="#" className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground hover:bg-secondary/90 transition-colors">
-                          <Facebook className="w-4 h-4" />
+                        <a
+                          href={`https://wa.me/?text=${encodeURIComponent(`${typeof window !== "undefined" ? window.location.href : ""}\n\n${work.title} - LaboGraphie`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="Partager sur WhatsApp"
+                          className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground hover:bg-[#25D366] hover:text-white transition-colors"
+                        >
+                          <WhatsAppIcon className="w-4 h-4" />
                         </a>
-                        <a href="#" className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground hover:bg-secondary/90 transition-colors">
-                          <Twitter className="w-4 h-4" />
+                        <a
+                          href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(typeof window !== "undefined" ? window.location.href : "")}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="Partager sur Facebook"
+                          className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground hover:bg-[#1877F2] hover:text-white transition-colors"
+                        >
+                          <FacebookIcon className="w-4 h-4" />
                         </a>
-                        <a href="#" className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground hover:bg-secondary/90 transition-colors">
-                          <Linkedin className="w-4 h-4" />
+                        <a
+                          href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(typeof window !== "undefined" ? window.location.href : "")}&text=${encodeURIComponent(work.title)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="Partager sur X"
+                          className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground hover:bg-foreground hover:text-background transition-colors"
+                        >
+                          <XIcon className="w-4 h-4" />
                         </a>
-                        <a href="#" className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground hover:bg-secondary/90 transition-colors">
-                          <Instagram className="w-4 h-4" />
+                        <a
+                          href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(typeof window !== "undefined" ? window.location.href : "")}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="Partager sur LinkedIn"
+                          className="w-10 h-10 rounded-full bg-secondary flex items-center justify-center text-secondary-foreground hover:bg-[#0A66C2] hover:text-white transition-colors"
+                        >
+                          <LinkedInIcon className="w-4 h-4" />
                         </a>
                       </div>
                     </div>

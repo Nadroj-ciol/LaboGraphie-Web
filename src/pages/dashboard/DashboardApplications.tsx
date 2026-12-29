@@ -11,7 +11,8 @@ import { JobApplication, useJobApplications, useUpdateJobApplication } from "@/h
 import { supabase } from "@/integrations/supabase/client";
 import { formatDistanceToNow } from "date-fns";
 import { fr } from "date-fns/locale";
-import { Building2, Download, ExternalLink, FileText, Linkedin, Loader2, Mail, MessageCircle, Phone, Save, Search, UserPlus } from "lucide-react";
+import { LinkedInIcon, WhatsAppIcon } from "@/components/BrandIcons";
+import { Building2, Download, ExternalLink, FileText, Loader2, Mail, Phone, Save, Search, UserPlus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -354,7 +355,7 @@ const DashboardApplications = () => {
                         title="Contacter sur WhatsApp"
                         aria-label="Contacter le candidat sur WhatsApp"
                       >
-                        <MessageCircle className="h-4 w-4" />
+                        <WhatsAppIcon className="h-4 w-4" />
                       </a>
                     </div>
                   </div>
@@ -374,7 +375,7 @@ const DashboardApplications = () => {
                       )}
                       {selectedApp.linkedin_url && (
                         <div className="flex items-center gap-3 text-sm">
-                          <Linkedin className="h-4 w-4 text-[#0A66C2]" />
+                          <LinkedInIcon className="h-4 w-4 text-[#0A66C2]" />
                           <span className="font-medium text-muted-foreground">LinkedIn :</span>
                           <a href={selectedApp.linkedin_url.startsWith('http') ? selectedApp.linkedin_url : `https://${selectedApp.linkedin_url}`} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline truncate max-w-[300px]">
                             {selectedApp.linkedin_url}

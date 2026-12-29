@@ -9,7 +9,8 @@ import { useBlog, useIncrementBlogView, usePublishedBlogs } from "@/hooks/useBlo
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { buildBlogSharePayload, nativeShareBlogWithImage } from "@/lib/socialShare";
 import DOMPurify from "dompurify";
-import { Eye, Facebook, Twitter, Linkedin, Link2, MessageCircle, Send, Share2 } from "lucide-react";
+import { FacebookIcon, LinkedInIcon, TelegramIcon, WhatsAppIcon, XIcon } from "@/components/BrandIcons";
+import { Eye, Link2, Share2 } from "lucide-react";
 import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
@@ -198,51 +199,51 @@ const BlogDetail = () => {
                     href={`https://wa.me/?text=${encodeURIComponent(sharePayload.whatsappMessage)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-12 h-12 rounded-full bg-background flex items-center justify-center text-slate-500 hover:bg-[#25D366] hover:text-white transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                    className="w-12 h-12 rounded-full bg-background flex items-center justify-center text-[#25D366] hover:bg-[#25D366] hover:text-white transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                     title={t("blog.detail.shareWhatsapp")}
                     aria-label={t("blog.detail.shareWhatsapp")}
                   >
-                    <MessageCircle className="h-5 w-5" />
+                    <WhatsAppIcon className="h-5 w-5" />
                   </a>
                   <a
                     href={`https://t.me/share/url?url=${encodeURIComponent(sharePayload.url)}&text=${encodeURIComponent(sharePayload.telegramText)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-12 h-12 rounded-full bg-background flex items-center justify-center text-slate-500 hover:bg-[#0088cc] hover:text-white transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                    className="w-12 h-12 rounded-full bg-background flex items-center justify-center text-[#0088cc] hover:bg-[#0088cc] hover:text-white transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                     title={t("blog.detail.shareTelegram")}
                     aria-label={t("blog.detail.shareTelegram")}
                   >
-                    <Send className="h-5 w-5" />
+                    <TelegramIcon className="h-5 w-5" />
                   </a>
                   <a
                     href={`https://twitter.com/intent/tweet?url=${encodeURIComponent(sharePayload.url)}&text=${encodeURIComponent(sharePayload.twitterText)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-12 h-12 rounded-full bg-background flex items-center justify-center text-slate-500 hover:bg-[#1DA1F2] hover:text-white transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                    className="w-12 h-12 rounded-full bg-background flex items-center justify-center text-foreground hover:bg-foreground hover:text-background transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                     title={t("blog.detail.shareTwitter")}
                     aria-label={t("blog.detail.shareTwitter")}
                   >
-                    <Twitter className="h-5 w-5" />
+                    <XIcon className="h-5 w-5" />
                   </a>
                   <a
                     href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(sharePayload.url)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-12 h-12 rounded-full bg-background flex items-center justify-center text-slate-500 hover:bg-[#1877F2] hover:text-white transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                    className="w-12 h-12 rounded-full bg-background flex items-center justify-center text-[#1877F2] hover:bg-[#1877F2] hover:text-white transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                     title={t("blog.detail.shareFacebook")}
                     aria-label={t("blog.detail.shareFacebook")}
                   >
-                    <Facebook className="h-5 w-5" />
+                    <FacebookIcon className="h-5 w-5" />
                   </a>
                   <a
                     href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(sharePayload.url)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="w-12 h-12 rounded-full bg-background flex items-center justify-center text-slate-500 hover:bg-[#0A66C2] hover:text-white transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
+                    className="w-12 h-12 rounded-full bg-background flex items-center justify-center text-[#0A66C2] hover:bg-[#0A66C2] hover:text-white transition-all shadow-sm hover:shadow-md hover:-translate-y-1"
                     title={t("blog.detail.shareLinkedin")}
                     aria-label={t("blog.detail.shareLinkedin")}
                   >
-                    <Linkedin className="h-5 w-5" />
+                    <LinkedInIcon className="h-5 w-5" />
                   </a>
                   <button
                     type="button"

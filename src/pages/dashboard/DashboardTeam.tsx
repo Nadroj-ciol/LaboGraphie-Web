@@ -37,13 +37,13 @@ import {
 } from "@/lib/permissions";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
+import { WhatsAppIcon } from "@/components/BrandIcons";
 import {
   Ban,
   CheckCircle2,
   Copy,
   Crown,
   Loader2,
-  MessageCircle,
   Search,
   Settings2,
   Shield,
@@ -298,7 +298,7 @@ export default function DashboardTeam() {
                   className="flex-1"
                 >
                   <Button type="button" className="w-full gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white">
-                    <MessageCircle className="h-4 w-4" />
+                    <WhatsAppIcon className="h-4 w-4" />
                     WhatsApp
                   </Button>
                 </a>
