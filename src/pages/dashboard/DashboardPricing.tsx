@@ -202,7 +202,7 @@ const DashboardPricing = () => {
                     <Card key={service.slug} className="overflow-hidden border-border/50 transition-shadow hover:shadow-md">
                       <div className="bg-primary/5 p-4 border-b">
                         <h3 className="font-semibold text-lg text-primary flex items-center gap-3">
-                          <span className="bg-primary text-white text-xs px-2 py-1 rounded-md">{service.number}</span>
+                          <span className="bg-primary text-primary-foreground text-xs font-semibold px-2 py-1 rounded-md">{service.number}</span>
                           {service.title}
                         </h3>
                       </div>

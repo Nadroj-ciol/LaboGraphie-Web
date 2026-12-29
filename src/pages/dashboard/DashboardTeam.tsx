@@ -505,7 +505,7 @@ export default function DashboardTeam() {
                                     variant="ghost"
                                     size="icon"
                                     className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                                    aria-label={`Supprimer le compte ${u.email}`}
+                                    aria-label={`Supprimer le compte ${u.full_name || u.email || "cet utilisateur"}`}
                                   >
                                     <Trash2 className="h-4 w-4" />
                                   </Button>
