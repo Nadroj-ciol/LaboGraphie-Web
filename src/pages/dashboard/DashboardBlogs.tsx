@@ -31,15 +31,26 @@ import {
   useDeleteBlog,
   useUpdateBlog,
 } from "@/hooks/useBlogs";
-import { Edit2, Eye, EyeOff, FileText, Plus, Trash2, Calendar, Clock, LayoutGrid, Search, Filter, ExternalLink } from "lucide-react";
-import { useEffect, useState, useMemo } from "react";
+import { Edit2, Eye, EyeOff, FileText, Plus, Trash2, Calendar, Clock, LayoutGrid, Search, Filter, ExternalLink, ImagePlus, Loader2 } from "lucide-react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { useLocalizedNavigate } from "@/hooks/useLocalizedNavigate";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { BlogImageUpload } from "@/components/dashboard/BlogImageUpload";
 
-const categories = ["Design & Branding", "Marketing Digital", "Cyber-sécurité", "Maintenance", "Réseau", "Histoire"];
+const categories = [
+  "Vie du Labo",
+  "Intelligence Artificielle",
+  "Ingénierie Logicielle",
+  "Cybersécurité",
+  "Design & Branding",
+  "Marketing Digital",
+  "Maintenance",
+  "Réseau",
+  "Histoire",
+];
 
 // Quill editor configuration
 const modules = {
@@ -80,6 +91,9 @@ export default function DashboardBlogs() {
   const [filterCategory, setFilterCategory] = useState("Toutes");
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingBlog, setEditingBlog] = useState<Blog | null>(null);
+  const [inlineImageUploading, setInlineImageUploading] = useState(false);
+  const [inlineImageCaption, setInlineImageCaption] = useState("");
+  const inlineFileRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState<Partial<BlogInsert>>({
     title: "",
     slug: "",
@@ -272,7 +286,80 @@ export default function DashboardBlogs() {
                   </div>
 
                   <div className="space-y-2 relative z-0">
-                    <Label htmlFor="content" className="text-base font-semibold">Contenu de l'article</Label>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Label htmlFor="content" className="text-base font-semibold">Contenu de l'article</Label>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Input
+                          placeholder="Légende optionnelle de la photo..."
+                          value={inlineImageCaption}
+                          onChange={(e) => setInlineImageCaption(e.target.value)}
+                          className="h-9 w-56 text-xs bg-card"
+                        />
+                        <input
+                          ref={inlineFileRef}
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            if (file.size > 5 * 1024 * 1024) {
+                              toast.error("L'image ne doit pas dépasser 5 Mo.");
+                              return;
+                            }
+                            setInlineImageUploading(true);
+                            try {
+                              const ext = file.name.split(".").pop() || "jpg";
+                              const filePath = `inline_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+                              const { error: uploadError } = await supabase.storage
+                                .from("blog_images")
+                                .upload(filePath, file, { upsert: true });
+                              if (uploadError) throw uploadError;
+
+                              const { data } = supabase.storage.from("blog_images").getPublicUrl(filePath);
+                              const safeCaption = inlineImageCaption
+                                .trim()
+                                .replace(/&/g, "&amp;")
+                                .replace(/</g, "&lt;")
+                                .replace(/>/g, "&gt;");
+                              const figureHtml = safeCaption
+                                ? `<figure class="my-6"><img src="${data.publicUrl}" alt="${safeCaption}" class="rounded-2xl w-full object-cover shadow-md" /><figcaption class="text-sm text-center text-muted-foreground mt-2">${safeCaption}</figcaption></figure><p><br></p>`
+                                : `<p><img src="${data.publicUrl}" alt="Illustration de l'article" class="rounded-2xl w-full object-cover shadow-md" /></p><p><br></p>`;
+
+                              setFormData((prev) => ({
+                                ...prev,
+                                content: `${prev.content || ""}${figureHtml}`,
+                              }));
+                              setInlineImageCaption("");
+                              toast.success("Image insérée dans l'article !");
+                            } catch (err) {
+                              toast.error(
+                                "Erreur lors de l'envoi de l'image : " +
+                                  (err instanceof Error ? err.message : String(err)),
+                              );
+                            } finally {
+                              setInlineImageUploading(false);
+                              if (inlineFileRef.current) inlineFileRef.current.value = "";
+                            }
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          disabled={inlineImageUploading}
+                          onClick={() => inlineFileRef.current?.click()}
+                          className="gap-1.5 h-9"
+                        >
+                          {inlineImageUploading ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <ImagePlus className="h-4 w-4 text-primary" />
+                          )}
+                          Insérer une image
+                        </Button>
+                      </div>
+                    </div>
                     <div className="mt-2 bg-card rounded-xl border overflow-hidden">
                       <ReactQuill
                         theme="snow"

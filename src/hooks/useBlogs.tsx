@@ -23,6 +23,8 @@ export type BlogUpdate = Partial<BlogInsert>;
 export const usePublishedBlogs = () => {
   return useQuery({
     queryKey: ['blogs', 'published'],
+    staleTime: 30 * 1000,
+    refetchOnMount: true,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('blogs')
@@ -40,6 +42,8 @@ export const usePublishedBlogs = () => {
 export const useBlog = (slug: string) => {
   return useQuery({
     queryKey: ['blogs', slug],
+    staleTime: 30 * 1000,
+    refetchOnMount: true,
     queryFn: async () => {
       const { data, error } = await supabase
         .from('blogs')

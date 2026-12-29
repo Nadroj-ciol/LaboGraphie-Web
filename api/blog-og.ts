@@ -16,6 +16,10 @@ function toAbsoluteUrl(url: string | null | undefined): string {
   return `${SITE_URL}${url.startsWith("/") ? url : `/${url}`}`;
 }
 
+function isNewSupabaseApiKey(value: string): boolean {
+  return value.startsWith("sb_publishable_") || value.startsWith("sb_secret_");
+}
+
 interface VercelRequestLike {
   query: Record<string, string | string[] | undefined>;
 }
@@ -43,19 +47,24 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
   let category = "LaboGraphie";
   let publishedAt = "";
 
-  const supabaseUrl = process.env.VITE_SUPABASE_URL;
-  const supabaseKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  const supabaseUrl = process.env.VITE_SUPABASE_URL || process.env.SUPABASE_URL;
+  const supabaseKey =
+    process.env.VITE_SUPABASE_ANON_KEY ||
+    process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+    process.env.SUPABASE_ANON_KEY;
 
   if (slug && supabaseUrl && supabaseKey) {
     try {
       const endpoint = `${supabaseUrl}/rest/v1/blogs?slug=eq.${encodeURIComponent(slug)}&published=eq.true&select=title,excerpt,image_url,category,created_at&limit=1`;
-      const response = await fetch(endpoint, {
-        headers: {
-          apikey: supabaseKey,
-          Authorization: `Bearer ${supabaseKey}`,
-          Accept: "application/json",
-        },
-      });
+      const headers: Record<string, string> = {
+        apikey: supabaseKey,
+        Accept: "application/json",
+      };
+      if (!isNewSupabaseApiKey(supabaseKey)) {
+        headers.Authorization = `Bearer ${supabaseKey}`;
+      }
+
+      const response = await fetch(endpoint, { headers });
 
       if (response.ok) {
         const rows = (await response.json()) as Array<{
@@ -81,10 +90,10 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
 
   const ctaSuffix =
     lang === "en"
-      ? " Read the full article on LaboGraphie."
-      : " Lire l'article complet sur LaboGraphie.";
+      ? " -> Read the full article on LaboGraphie."
+      : " -> Lire l'article complet sur LaboGraphie.";
   const cleanExcerpt = excerpt.replace(/\s+/g, " ").trim();
-  const maxExcerptLen = 190;
+  const maxExcerptLen = 175;
   const trimmedExcerpt =
     cleanExcerpt.length > maxExcerptLen
       ? `${cleanExcerpt.slice(0, maxExcerptLen - 1).trimEnd()}...`
@@ -96,6 +105,11 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
   const safeImage = escapeHtml(imageUrl);
   const safeUrl = escapeHtml(canonicalUrl);
   const safeCategory = escapeHtml(category);
+  const imageType = imageUrl.toLowerCase().endsWith(".png")
+    ? "image/png"
+    : imageUrl.toLowerCase().endsWith(".webp")
+      ? "image/webp"
+      : "image/jpeg";
 
   const html = `<!doctype html>
 <html lang="${lang}">
@@ -112,6 +126,8 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
   <meta property="og:title" content="${safeTitle}" />
   <meta property="og:description" content="${safeDescription}" />
   <meta property="og:image" content="${safeImage}" />
+  <meta property="og:image:secure_url" content="${safeImage}" />
+  <meta property="og:image:type" content="${imageType}" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="article:section" content="${safeCategory}" />
@@ -130,6 +146,6 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
 </html>`;
 
   res.setHeader("Content-Type", "text/html; charset=utf-8");
-  res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=3600");
+  res.setHeader("Cache-Control", "public, s-maxage=300, stale-while-revalidate=1800");
   res.status(200).send(html);
 }
