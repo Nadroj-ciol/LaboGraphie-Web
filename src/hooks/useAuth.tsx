@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { logActivity } from "@/lib/activityLogger";
 import { AppRole, PermissionKey, UserPermissions } from "@/lib/permissions";
 import { Session, User } from "@supabase/supabase-js";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
@@ -156,6 +157,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = useCallback(async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (!error) {
+      void logActivity({
+        action: "login",
+        entityType: "auth",
+        entityLabel: email,
+        severity: "success",
+      });
+    }
     return { error };
   }, []);
 
@@ -182,10 +191,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const updatePassword = useCallback(async (password: string) => {
     const { error } = await supabase.auth.updateUser({ password });
+    if (!error) {
+      void logActivity({
+        action: "password_change",
+        entityType: "profile",
+        entityLabel: "Changement de mot de passe",
+        severity: "warning",
+      });
+    }
     return { error };
   }, []);
 
   const signOut = useCallback(async () => {
+    void logActivity({
+      action: "logout",
+      entityType: "auth",
+      entityLabel: "Déconnexion utilisateur",
+      severity: "info",
+    });
     const { error } = await supabase.auth.signOut();
     return { error };
   }, []);

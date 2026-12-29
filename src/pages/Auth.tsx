@@ -330,8 +330,8 @@ const Auth = () => {
                       <Label htmlFor="phone">{t("auth.phone")}</Label>
                       <div className="flex gap-2 mt-1.5">
                         <Select value={countryCode} onValueChange={setCountryCode}>
-                          <SelectTrigger className="w-[120px] bg-background" aria-label={t("auth.phoneCode")}>
-                            <SelectValue placeholder={t("auth.phoneCode")} />
+                          <SelectTrigger className="w-[96px] shrink-0 bg-background" aria-label={t("auth.phoneCode")}>
+                            <span className="font-medium text-sm">{countryCode}</span>
                           </SelectTrigger>
                           <SelectContent>
                             {COUNTRY_CODES.map((country) => (

@@ -16,6 +16,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { PermissionKey } from "@/lib/permissions";
 import {
+  Activity,
   Briefcase,
   CheckSquare,
   DollarSign,
@@ -53,6 +54,7 @@ const teamItems: SidebarNavItem[] = [
   { title: "Offres d'emploi", url: "/dashboard/careers", icon: Briefcase, permission: "careers_read" },
   { title: "Candidatures", url: "/dashboard/applications", icon: Users, permission: "applications_read" },
   { title: "Tarifs & Devises", url: "/dashboard/pricing", icon: Settings2, permission: "pricing" },
+  { title: "Journal & Logs", url: "/dashboard/logs", icon: Activity, permission: "audit_logs" },
   { title: "Équipe & Rôles", url: "/dashboard/team", icon: ShieldCheck, permission: "team_manage" },
   { title: "Profil", url: "/dashboard/profile", icon: User },
 ];

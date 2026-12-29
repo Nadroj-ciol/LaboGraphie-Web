@@ -17,6 +17,7 @@ export type PermissionKey =
   | "tasks_read"
   | "tasks_write"
   | "pricing"
+  | "audit_logs"
   | "team_manage";
 
 export type UserPermissions = Partial<Record<PermissionKey, boolean>>;
@@ -159,6 +160,7 @@ export const PERMISSION_DEFINITIONS: PermissionDefinition[] = [
   { key: "applications_read", label: "Candidatures (lecture)", description: "Consulter les candidatures et CV reçus", group: "Recrutement" },
   { key: "applications_write", label: "Candidatures (gestion)", description: "Changer les statuts et ajouter des notes sur les candidatures", group: "Recrutement" },
   { key: "pricing", label: "Tarifs & Devises", description: "Modifier les TJM et taux de change", group: "Direction" },
+  { key: "audit_logs", label: "Journal d'activité & Logs", description: "Consulter l'historique complet d'audit (qui a fait quoi, où et quand)", group: "Direction" },
 ];
 
 export function countActivePermissions(perms?: UserPermissions | null): number {

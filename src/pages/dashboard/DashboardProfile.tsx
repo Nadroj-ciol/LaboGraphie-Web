@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import { supabase } from "@/integrations/supabase/client";
+import { logActivity } from "@/lib/activityLogger";
 import { PERMISSION_DEFINITIONS } from "@/lib/permissions";
 import { useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
@@ -159,6 +160,13 @@ export default function DashboardProfile() {
       });
 
       invalidateAllProfileCaches();
+      void logActivity({
+        action: "avatar_update",
+        entityType: "profile",
+        entityId: user.id,
+        entityLabel: userNameDisplay,
+        severity: "success",
+      });
       toast.success("Photo de profil mise à jour avec succès.");
     } catch (error) {
       toast.error(
@@ -205,6 +213,14 @@ export default function DashboardProfile() {
 
       invalidateAllProfileCaches();
       setTouched({});
+      void logActivity({
+        action: "profile_update",
+        entityType: "profile",
+        entityId: user.id,
+        entityLabel: fullName.trim(),
+        severity: "success",
+        details: { phone: phone.trim() || null, job_title: isTeamMember ? jobTitle.trim() || null : undefined },
+      });
       toast.success("Votre profil a été mis à jour partout sur la plateforme.");
     } catch (error) {
       toast.error(

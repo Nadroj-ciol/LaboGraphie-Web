@@ -115,14 +115,14 @@ const Blog = () => {
           {featuredPost && (
             <Link to={`/blog/${featuredPost.slug}`}>
               <div className="bg-muted rounded-3xl overflow-hidden">
-                <div className="grid lg:grid-cols-2 gap-12">
-                  <div className="relative pl-12 py-10">
-                    <img loading="lazy" decoding="async" src={featuredPost.image_url || blogFallbackImage} alt={featuredPost.title} className="w-full h-[420px] object-cover rounded-2xl" />
-                    <span className="absolute top-16 left-16 bg-tertiary text-tertiary-foreground text-sm font-medium px-4 py-1 rounded-full">
+                <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 p-6 lg:p-10 items-center">
+                  <div className="relative">
+                    <img loading="lazy" decoding="async" src={featuredPost.image_url || blogFallbackImage} alt={featuredPost.title} className="w-full h-[280px] sm:h-[360px] lg:h-[420px] object-cover rounded-2xl" />
+                    <span className="absolute top-4 left-4 bg-tertiary text-tertiary-foreground text-sm font-medium px-4 py-1 rounded-full">
                       {featuredPost.category}
                     </span>
                   </div>
-                  <div className="pr-12 flex flex-col justify-center">
+                  <div className="flex flex-col justify-center">
                     <p className="text-secondary font-bold mb-3">{t("blog.list.featuredLabel")}</p>
                     <h3 className="text-foreground font-bold mb-4">{featuredPost.title}</h3>
                     <p className="text-muted-foreground mb-6">{featuredPost.excerpt}</p>

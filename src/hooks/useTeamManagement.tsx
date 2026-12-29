@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { logActivity } from "@/lib/activityLogger";
 import { AppRole, UserPermissions } from "@/lib/permissions";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -104,6 +105,18 @@ export const useSetUserAccess = () => {
         _hired_from_application_id: payload.hiredFromApplicationId ?? null,
       } as never);
       if (error) throw error;
+      void logActivity({
+        action: "role_change",
+        entityType: "team",
+        entityId: payload.targetUserId,
+        entityLabel: `Rôle → ${payload.role}${payload.suspendedUntil ? " (suspendu)" : ""}`,
+        severity: payload.suspendedUntil ? "warning" : "info",
+        details: {
+          role: payload.role,
+          jobTitle: payload.jobTitle ?? null,
+          suspendedUntil: payload.suspendedUntil ?? null,
+        },
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-managed-users"] });
@@ -124,6 +137,13 @@ export const useDeleteUserAccount = () => {
         _target_user_id: targetUserId,
       } as never);
       if (error) throw error;
+      void logActivity({
+        action: "delete",
+        entityType: "team",
+        entityId: targetUserId,
+        entityLabel: "Suppression définitive d'un compte",
+        severity: "warning",
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["admin-managed-users"] });

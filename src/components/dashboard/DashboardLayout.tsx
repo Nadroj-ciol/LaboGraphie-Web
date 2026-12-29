@@ -20,6 +20,7 @@ const ROUTE_PERMISSION_MAP: Array<{ prefix: string; anyOf: PermissionKey[] }> = 
   { prefix: "/dashboard/projects", anyOf: ["projects_read"] },
   { prefix: "/dashboard/tasks", anyOf: ["tasks_read", "tasks_write", "projects_read", "projects_write"] },
   { prefix: "/dashboard/pricing", anyOf: ["pricing"] },
+  { prefix: "/dashboard/logs", anyOf: ["audit_logs"] },
   { prefix: "/dashboard/team", anyOf: ["team_manage"] },
 ];
 
