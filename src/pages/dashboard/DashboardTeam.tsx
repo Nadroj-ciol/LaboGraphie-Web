@@ -12,6 +12,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -27,9 +28,11 @@ import {
 } from "@/hooks/useTeamManagement";
 import {
   AppRole,
+  countActivePermissions,
   DEFAULT_TEAM_PERMISSIONS,
   PERMISSION_DEFINITIONS,
   PermissionKey,
+  TEAM_PERMISSION_PRESETS,
   UserPermissions,
 } from "@/lib/permissions";
 import { format } from "date-fns";
@@ -37,18 +40,23 @@ import { fr } from "date-fns/locale";
 import {
   Ban,
   CheckCircle2,
+  Copy,
   Crown,
   Loader2,
+  MessageCircle,
   Search,
   Settings2,
   Shield,
   ShieldCheck,
+  Sparkles,
   Trash2,
   User,
   UserCheck,
+  UserPlus,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { toast } from "sonner";
 
 const ROLE_LABELS: Record<AppRole, string> = {
   admin: "Administrateur (CA)",
@@ -58,6 +66,13 @@ const ROLE_LABELS: Record<AppRole, string> = {
 
 const isUserSuspended = (u: ManagedUser) =>
   Boolean(u.suspended_until && new Date(u.suspended_until).getTime() > Date.now());
+
+function getInitials(name?: string | null, email?: string | null): string {
+  const src = (name || email || "?").trim();
+  const parts = src.split(/\s+/);
+  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  return src.slice(0, 2).toUpperCase();
+}
 
 export default function DashboardTeam() {
   const { user: currentUser, isAdmin } = useAuth();
@@ -69,6 +84,11 @@ export default function DashboardTeam() {
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState<string>("all");
 
+  // Modale d'invitation rapide d'un membre (Brinda, Mélanie, futur collaborateur)
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteName, setInviteName] = useState("");
+  const [inviteRoleLabel, setInviteRoleLabel] = useState("Membre d'équipe");
+
   // Sheet d'édition d'un utilisateur
   const [selectedUser, setSelectedUser] = useState<ManagedUser | null>(null);
   const [editRole, setEditRole] = useState<AppRole>("user");
@@ -77,6 +97,16 @@ export default function DashboardTeam() {
   const [editSuspendedUntil, setEditSuspendedUntil] = useState<string>("");
   const [editSuspensionReason, setEditSuspensionReason] = useState<string>("");
   const [pendingAppId, setPendingAppId] = useState<string | null>(null);
+
+  const groupedPermissions = useMemo(() => {
+    const groups = new Map<string, typeof PERMISSION_DEFINITIONS>();
+    for (const def of PERMISSION_DEFINITIONS) {
+      const list = groups.get(def.group) || [];
+      list.push(def);
+      groups.set(def.group, list);
+    }
+    return Array.from(groups.entries());
+  }, []);
 
   const openEditor = (
     u: ManagedUser,
@@ -166,48 +196,126 @@ export default function DashboardTeam() {
     setSelectedUser(null);
   };
 
+  const signupUrl = `${typeof window !== "undefined" ? window.location.origin : "https://labographie-web.vercel.app"}/fr/auth`;
+  const inviteMessage = `Bonjour${inviteName.trim() ? ` ${inviteName.trim()}` : ""} ! Crée ton compte sur la plateforme LaboGraphie ici : ${signupUrl} - dès que c'est fait, j'active tes accès ${inviteRoleLabel} sur le tableau de bord.`;
+
   if (!isAdmin) return null;
 
   const isEditingSelf = selectedUser?.user_id === currentUser?.id;
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-3xl font-bold text-primary flex items-center gap-2">
-          <ShieldCheck className="h-8 w-8" />
-          Équipe & Rôles
-        </h1>
-        <p className="text-muted-foreground mt-1">
-          Gérez les comptes du conseil d'administration, les accès restreints des membres d'équipe, les suspensions temporaires et l'intégration des candidats recrutés.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold text-primary flex items-center gap-2">
+            <ShieldCheck className="h-8 w-8" />
+            Équipe & Rôles
+          </h1>
+          <p className="text-muted-foreground mt-1">
+            Pilotez les accès du conseil d'administration, les permissions sur mesure des membres d'équipe et les suspensions temporaires.
+          </p>
+        </div>
+
+        <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
+          <DialogTrigger asChild>
+            <Button className="rounded-full gap-2">
+              <UserPlus className="h-4 w-4" />
+              Inviter un membre
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle>Inviter un membre de l'équipe</DialogTitle>
+              <DialogDescription>
+                Envoyez ce lien d'inscription à un membre (ex. Brinda, Mélanie). Dès que son compte est créé, il apparaît automatiquement dans cette liste pour lui attribuer son rôle en 1 clic.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-4 mt-2">
+              <div className="space-y-1.5">
+                <Label>Prénom du collaborateur (optionnel)</Label>
+                <Input
+                  placeholder="Ex. Brinda, Mélanie..."
+                  value={inviteName}
+                  onChange={(e) => setInviteName(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Rôle prévu</Label>
+                <Select value={inviteRoleLabel} onValueChange={setInviteRoleLabel}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Administrateur (CTO / CA)">Administrateur (CTO / CA)</SelectItem>
+                    <SelectItem value="Membre d'équipe">Membre d'équipe (accès restreint)</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="p-3 rounded-xl bg-muted/60 border border-border text-xs text-muted-foreground leading-relaxed">
+                {inviteMessage}
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="flex-1 gap-2"
+                  onClick={() => {
+                    navigator.clipboard.writeText(inviteMessage);
+                    toast.success("Message d'invitation copié !");
+                  }}
+                >
+                  <Copy className="h-4 w-4" />
+                  Copier le message
+                </Button>
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(inviteMessage)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1"
+                >
+                  <Button type="button" className="w-full gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white">
+                    <MessageCircle className="h-4 w-4" />
+                    WhatsApp
+                  </Button>
+                </a>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
 
-      {/* KPIs */}
+      {/* KPIs cliquables comme filtres rapides */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="bg-card border-border">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Comptes inscrits</CardTitle>
-          </CardHeader>
-          <CardContent><div className="text-2xl font-bold">{stats.total}</div></CardContent>
-        </Card>
-        <Card className="bg-card border-border">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Administrateurs</CardTitle>
-          </CardHeader>
-          <CardContent><div className="text-2xl font-bold text-primary">{stats.admins}</div></CardContent>
-        </Card>
-        <Card className="bg-card border-border">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Membres d'équipe</CardTitle>
-          </CardHeader>
-          <CardContent><div className="text-2xl font-bold text-secondary">{stats.team}</div></CardContent>
-        </Card>
-        <Card className="bg-card border-border">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Suspendus</CardTitle>
-          </CardHeader>
-          <CardContent><div className="text-2xl font-bold text-destructive">{stats.suspended}</div></CardContent>
-        </Card>
+        <button type="button" onClick={() => setRoleFilter("all")} className="text-left">
+          <Card className={`bg-card transition-colors ${roleFilter === "all" ? "border-primary" : "border-border hover:border-primary/40"}`}>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">Comptes inscrits</CardTitle>
+            </CardHeader>
+            <CardContent><div className="text-2xl font-bold">{stats.total}</div></CardContent>
+          </Card>
+        </button>
+        <button type="button" onClick={() => setRoleFilter("admin")} className="text-left">
+          <Card className={`bg-card transition-colors ${roleFilter === "admin" ? "border-primary" : "border-border hover:border-primary/40"}`}>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">Administrateurs</CardTitle>
+            </CardHeader>
+            <CardContent><div className="text-2xl font-bold text-primary">{stats.admins}</div></CardContent>
+          </Card>
+        </button>
+        <button type="button" onClick={() => setRoleFilter("moderator")} className="text-left">
+          <Card className={`bg-card transition-colors ${roleFilter === "moderator" ? "border-primary" : "border-border hover:border-primary/40"}`}>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">Membres d'équipe</CardTitle>
+            </CardHeader>
+            <CardContent><div className="text-2xl font-bold text-secondary">{stats.team}</div></CardContent>
+          </Card>
+        </button>
+        <button type="button" onClick={() => setRoleFilter("suspended")} className="text-left">
+          <Card className={`bg-card transition-colors ${roleFilter === "suspended" ? "border-destructive" : "border-border hover:border-destructive/40"}`}>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium text-muted-foreground">Suspendus</CardTitle>
+            </CardHeader>
+            <CardContent><div className="text-2xl font-bold text-destructive">{stats.suspended}</div></CardContent>
+          </Card>
+        </button>
       </div>
 
       {error && (
@@ -228,10 +336,11 @@ export default function DashboardTeam() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-10"
+            aria-label="Rechercher un compte"
           />
         </div>
         <Select value={roleFilter} onValueChange={setRoleFilter}>
-          <SelectTrigger className="w-full sm:w-52">
+          <SelectTrigger className="w-full sm:w-52" aria-label="Filtrer par rôle">
             <SelectValue placeholder="Filtrer par rôle" />
           </SelectTrigger>
           <SelectContent>
@@ -262,7 +371,7 @@ export default function DashboardTeam() {
                   <TableRow>
                     <TableHead>Utilisateur</TableHead>
                     <TableHead>Poste</TableHead>
-                    <TableHead>Rôle</TableHead>
+                    <TableHead>Rôle & Accès</TableHead>
                     <TableHead>Statut</TableHead>
                     <TableHead>Inscrit le</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
@@ -272,32 +381,69 @@ export default function DashboardTeam() {
                   {filteredUsers.map((u) => {
                     const suspended = isUserSuspended(u);
                     const isSelf = u.user_id === currentUser?.id;
+                    const activePermCount = countActivePermissions(u.permissions);
 
                     return (
-                      <TableRow key={u.user_id}>
+                      <TableRow key={u.user_id} className="hover:bg-muted/30">
                         <TableCell>
-                          <div className="font-medium text-foreground">
-                            {u.full_name || "Sans nom"} {isSelf && <span className="text-xs text-muted-foreground">(vous)</span>}
+                          <div className="flex items-center gap-3">
+                            {u.avatar_url ? (
+                              <img
+                                src={u.avatar_url}
+                                alt={u.full_name || u.email || "Avatar"}
+                                className="h-9 w-9 rounded-full object-cover border border-border"
+                              />
+                            ) : (
+                              <div
+                                className={`h-9 w-9 rounded-full flex items-center justify-center text-xs font-bold ${
+                                  u.role === "admin"
+                                    ? "bg-primary/15 text-primary"
+                                    : u.role === "moderator"
+                                      ? "bg-secondary/15 text-secondary"
+                                      : "bg-muted text-muted-foreground"
+                                }`}
+                              >
+                                {getInitials(u.full_name, u.email)}
+                              </div>
+                            )}
+                            <div>
+                              <div className="font-medium text-foreground flex items-center gap-1.5">
+                                <span>{u.full_name || "Sans nom"}</span>
+                                {isSelf && <span className="text-xs text-muted-foreground">(vous)</span>}
+                                {u.hired_from_application_id && (
+                                  <Badge variant="outline" className="text-[10px] py-0 px-1.5 border-green-600/40 text-green-600">
+                                    Recruté
+                                  </Badge>
+                                )}
+                              </div>
+                              <div className="text-xs text-muted-foreground">{u.email}</div>
+                            </div>
                           </div>
-                          <div className="text-xs text-muted-foreground">{u.email}</div>
                         </TableCell>
                         <TableCell className="text-sm text-muted-foreground">
                           {u.job_title || "-"}
                         </TableCell>
                         <TableCell>
-                          {u.role === "admin" ? (
-                            <Badge className="gap-1 bg-primary text-primary-foreground">
-                              <Crown className="h-3 w-3" /> {ROLE_LABELS.admin}
-                            </Badge>
-                          ) : u.role === "moderator" ? (
-                            <Badge variant="secondary" className="gap-1">
-                              <Shield className="h-3 w-3" /> {ROLE_LABELS.moderator}
-                            </Badge>
-                          ) : (
-                            <Badge variant="outline" className="gap-1">
-                              <User className="h-3 w-3" /> {ROLE_LABELS.user}
-                            </Badge>
-                          )}
+                          <div className="flex flex-col items-start gap-1">
+                            {u.role === "admin" ? (
+                              <Badge className="gap-1 bg-primary text-primary-foreground">
+                                <Crown className="h-3 w-3" /> {ROLE_LABELS.admin}
+                              </Badge>
+                            ) : u.role === "moderator" ? (
+                              <Badge variant="secondary" className="gap-1">
+                                <Shield className="h-3 w-3" /> {ROLE_LABELS.moderator}
+                              </Badge>
+                            ) : (
+                              <Badge variant="outline" className="gap-1">
+                                <User className="h-3 w-3" /> {ROLE_LABELS.user}
+                              </Badge>
+                            )}
+                            {u.role === "moderator" && (
+                              <span className="text-[11px] text-muted-foreground">
+                                {activePermCount}/{PERMISSION_DEFINITIONS.length} permissions actives
+                              </span>
+                            )}
+                          </div>
                         </TableCell>
                         <TableCell>
                           {suspended ? (
@@ -416,37 +562,53 @@ export default function DashboardTeam() {
                   </div>
                 </div>
 
-                {/* Matrice de permissions pour moderator */}
+                {/* Matrice de permissions par groupe + préréglages métier */}
                 {editRole === "moderator" && (
-                  <div className="space-y-3 border-t pt-4">
-                    <div className="flex items-center justify-between">
-                      <h4 className="font-semibold text-sm">Permissions granulaires</h4>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setEditPermissions({ ...DEFAULT_TEAM_PERMISSIONS })}
-                      >
-                        Préréglage Membre LaboGraphie
-                      </Button>
+                  <div className="space-y-4 border-t pt-4">
+                    <div className="space-y-2">
+                      <h4 className="font-semibold text-sm flex items-center gap-1.5">
+                        <Sparkles className="h-4 w-4 text-primary" />
+                        Préréglages métier en 1 clic
+                      </h4>
+                      <div className="grid grid-cols-2 gap-2">
+                        {TEAM_PERMISSION_PRESETS.map((preset) => (
+                          <button
+                            key={preset.id}
+                            type="button"
+                            onClick={() => setEditPermissions({ ...preset.permissions })}
+                            className="p-2.5 rounded-xl border border-border bg-muted/40 hover:border-primary/50 hover:bg-primary/5 text-left transition-colors"
+                          >
+                            <div className="text-xs font-semibold text-foreground">{preset.label}</div>
+                            <div className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5">
+                              {preset.description}
+                            </div>
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      Par défaut : Vue d'ensemble, Blog & Messages actifs ; Devis, Demandes, Projets et Candidatures en lecture seule.
-                    </p>
-                    <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-                      {PERMISSION_DEFINITIONS.map((perm) => (
-                        <div
-                          key={perm.key}
-                          className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/40 border border-border/50"
-                        >
-                          <div>
-                            <div className="text-sm font-medium">{perm.label}</div>
-                            <div className="text-xs text-muted-foreground">{perm.description}</div>
-                          </div>
-                          <Switch
-                            checked={Boolean(editPermissions[perm.key])}
-                            onCheckedChange={(checked) => handleTogglePermission(perm.key, checked)}
-                          />
+
+                    <div className="space-y-4 max-h-80 overflow-y-auto pr-1">
+                      {groupedPermissions.map(([groupName, defs]) => (
+                        <div key={groupName} className="space-y-2">
+                          <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground px-1">
+                            {groupName}
+                          </p>
+                          {defs.map((perm) => (
+                            <div
+                              key={perm.key}
+                              className="flex items-center justify-between gap-4 p-3 rounded-xl bg-muted/40 border border-border/50"
+                            >
+                              <div>
+                                <div className="text-sm font-medium">{perm.label}</div>
+                                <div className="text-xs text-muted-foreground">{perm.description}</div>
+                              </div>
+                              <Switch
+                                aria-label={perm.label}
+                                checked={Boolean(editPermissions[perm.key])}
+                                onCheckedChange={(checked) => handleTogglePermission(perm.key, checked)}
+                              />
+                            </div>
+                          ))}
                         </div>
                       ))}
                     </div>

@@ -43,6 +43,88 @@ export const DEFAULT_TEAM_PERMISSIONS: UserPermissions = {
   team_manage: false,
 };
 
+export interface PermissionPreset {
+  id: string;
+  label: string;
+  description: string;
+  permissions: UserPermissions;
+}
+
+export const TEAM_PERMISSION_PRESETS: PermissionPreset[] = [
+  {
+    id: "standard",
+    label: "Membre LaboGraphie",
+    description: "Blog & Messages actifs ; Devis, Projets & RH en lecture seule",
+    permissions: { ...DEFAULT_TEAM_PERMISSIONS },
+  },
+  {
+    id: "editor",
+    label: "Rédacteur / CM",
+    description: "Vue d'ensemble et gestion complète du Blog",
+    permissions: {
+      overview: true,
+      blogs: true,
+      contacts: false,
+      quotes_read: false,
+      quotes_write: false,
+      inquiries_read: false,
+      inquiries_write: false,
+      careers_read: false,
+      careers_write: false,
+      applications_read: false,
+      applications_write: false,
+      projects_read: false,
+      projects_write: false,
+      pricing: false,
+      team_manage: false,
+    },
+  },
+  {
+    id: "pm",
+    label: "Chef de projet / Tech",
+    description: "Projets, Devis, Demandes, Messages et Blog en lecture/écriture",
+    permissions: {
+      overview: true,
+      blogs: true,
+      contacts: true,
+      quotes_read: true,
+      quotes_write: true,
+      inquiries_read: true,
+      inquiries_write: true,
+      careers_read: true,
+      careers_write: false,
+      applications_read: true,
+      applications_write: false,
+      projects_read: true,
+      projects_write: true,
+      pricing: false,
+      team_manage: false,
+    },
+  },
+  {
+    id: "hr",
+    label: "RH & Recrutement",
+    description: "Gestion complète des offres d'emploi et candidatures",
+    permissions: {
+      overview: true,
+      blogs: false,
+      contacts: true,
+      quotes_read: false,
+      quotes_write: false,
+      inquiries_read: false,
+      inquiries_write: false,
+      careers_read: true,
+      careers_write: true,
+      applications_read: true,
+      applications_write: true,
+      projects_read: false,
+      projects_write: false,
+      pricing: false,
+      team_manage: false,
+    },
+  },
+];
+
 export interface PermissionDefinition {
   key: PermissionKey;
   label: string;
@@ -66,3 +148,8 @@ export const PERMISSION_DEFINITIONS: PermissionDefinition[] = [
   { key: "applications_write", label: "Candidatures (gestion)", description: "Changer les statuts et ajouter des notes sur les candidatures", group: "Recrutement" },
   { key: "pricing", label: "Tarifs & Devises", description: "Modifier les TJM et taux de change", group: "Direction" },
 ];
+
+export function countActivePermissions(perms?: UserPermissions | null): number {
+  if (!perms) return 0;
+  return PERMISSION_DEFINITIONS.filter((d) => Boolean(perms[d.key])).length;
+}

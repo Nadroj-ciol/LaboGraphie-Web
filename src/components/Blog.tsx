@@ -1,13 +1,15 @@
 import blogFallbackImage from "@/assets/cta-studio-banner.webp";
 import FadeIn from "@/components/FadeIn";
-import { usePublishedBlogs } from "@/hooks/useBlogs";
+import { getTotalReactions, usePublishedBlogs } from "@/hooks/useBlogs";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
+import { Eye, Heart } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "./ui/button";
 import { ShareMenu } from "./ShareMenu";
 
 const Blog = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const dateLocale = i18n.language === "en" ? "en-US" : "fr-FR";
   const { data: blogs, isLoading } = usePublishedBlogs();
   const displayBlogs = blogs?.slice(0, 3) || [];
 
@@ -35,6 +37,8 @@ const Blog = () => {
                     <div className="relative rounded-2xl overflow-hidden mb-4">
                       <Link to={`/blog/${post.slug}`}>
                         <img
+                          loading="lazy"
+                          decoding="async"
                           src={post.image_url || blogFallbackImage}
                           alt={post.title}
                           className="w-full h-56 object-cover group-hover:scale-105 transition-transform duration-500 cursor-pointer"
@@ -50,13 +54,29 @@ const Blog = () => {
                         {post.title}
                       </h5>
                     </Link>
-                    <p className="text-muted-foreground text-sm">
-                      {new Date(post.created_at).toLocaleDateString('fr-FR', {
-                        month: 'long',
-                        day: 'numeric',
-                        year: 'numeric'
-                      })} · {post.read_time}
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-muted-foreground text-sm">
+                      <span>
+                        {new Date(post.created_at).toLocaleDateString(dateLocale, {
+                          month: 'long',
+                          day: 'numeric',
+                          year: 'numeric'
+                        })} · {post.read_time}
+                      </span>
+                      <span className="inline-flex items-center gap-2.5 text-xs">
+                        {typeof post.views_count === "number" && (
+                          <span className="inline-flex items-center gap-1">
+                            <Eye className="w-3.5 h-3.5" />
+                            {post.views_count}
+                          </span>
+                        )}
+                        {getTotalReactions(post.reactions) > 0 && (
+                          <span className="inline-flex items-center gap-1">
+                            <Heart className="w-3.5 h-3.5 text-rose-500" />
+                            {getTotalReactions(post.reactions)}
+                          </span>
+                        )}
+                      </span>
+                    </div>
                   </article>
               </FadeIn>
             ))}

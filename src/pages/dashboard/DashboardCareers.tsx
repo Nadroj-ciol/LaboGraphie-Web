@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
+import { useAuth } from "@/hooks/useAuth";
 import { useAdminCareers, useCreateCareer, useDeleteCareer, useUpdateCareer } from "@/hooks/useCareers";
 import { useJobApplications } from "@/hooks/useJobApplications";
 import { format } from "date-fns";
@@ -25,6 +26,8 @@ import { Briefcase, Building2, ListPlus, Loader2, MapPin, Pencil, Plus, Search, 
 import { useMemo, useState } from "react";
 
 const DashboardCareers = () => {
+  const { hasPermission } = useAuth();
+  const canWrite = hasPermission("careers_write");
   const { data: careers, isLoading } = useAdminCareers();
   const { data: applications } = useJobApplications();
   
@@ -157,6 +160,7 @@ const DashboardCareers = () => {
             </div>
           </div>
 
+          {canWrite && (
           <Dialog open={isDialogOpen} onOpenChange={(open) => { setIsDialogOpen(open); if (!open) resetForm(); }} >
             <DialogTrigger asChild>
               <Button className="rounded-full shadow-sm">
@@ -320,6 +324,7 @@ const DashboardCareers = () => {
             </form>
           </DialogContent>
         </Dialog>
+        )}
       </div>
       </div>
 
@@ -352,6 +357,7 @@ const DashboardCareers = () => {
                   key={career.id} 
                   className="group relative flex flex-col bg-card border border-border rounded-xl p-5 hover:border-primary/30 hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1 transition-all duration-300"
                 >
+                  {canWrite && (
                   <div className="absolute top-4 right-4 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                      <Button 
                         variant="outline" 
@@ -387,6 +393,7 @@ const DashboardCareers = () => {
                         </AlertDialogContent>
                       </AlertDialog>
                   </div>
+                  )}
 
                   <div className="mb-4 pr-16">
                     <h3 className="font-bold text-lg text-foreground leading-tight group-hover:text-primary transition-colors">{career.title}</h3>
