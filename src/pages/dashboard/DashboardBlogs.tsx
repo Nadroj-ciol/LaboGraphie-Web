@@ -26,12 +26,13 @@ import { useAuth } from "@/hooks/useAuth";
 import {
   Blog,
   BlogInsert,
+  getTotalReactions,
   useAllBlogs,
   useCreateBlog,
   useDeleteBlog,
   useUpdateBlog,
 } from "@/hooks/useBlogs";
-import { Edit2, Eye, EyeOff, FileText, Plus, Trash2, Calendar, Clock, LayoutGrid, Search, Filter, ExternalLink, ImagePlus, Loader2 } from "lucide-react";
+import { Edit2, Eye, EyeOff, FileText, Plus, Trash2, Calendar, Clock, LayoutGrid, Search, Filter, ExternalLink, ImagePlus, Loader2, Heart } from "lucide-react";
 import { useEffect, useState, useMemo, useRef } from "react";
 import { useLocalizedNavigate } from "@/hooks/useLocalizedNavigate";
 import { supabase } from "@/integrations/supabase/client";
@@ -554,7 +555,7 @@ export default function DashboardBlogs() {
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-4 text-xs font-medium text-muted-foreground mt-4">
+                    <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-muted-foreground mt-4">
                       <span className="flex items-center gap-1 bg-muted/30 px-2 py-1 rounded-md text-muted-foreground">
                         <LayoutGrid className="w-3.5 h-3.5" /> {blog.category}
                       </span>
@@ -562,7 +563,13 @@ export default function DashboardBlogs() {
                         <Clock className="w-3.5 h-3.5" /> {blog.read_time}
                       </span>
                       <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5" /> {new Date(blog.created_at).toLocaleDateString()}
+                        <Calendar className="w-3.5 h-3.5" /> {new Date(blog.created_at).toLocaleDateString("fr-FR")}
+                      </span>
+                      <span className="flex items-center gap-1 text-primary/80" title="Vues">
+                        <Eye className="w-3.5 h-3.5" /> {blog.views_count || 0}
+                      </span>
+                      <span className="flex items-center gap-1 text-rose-500" title="Réactions">
+                        <Heart className="w-3.5 h-3.5" /> {getTotalReactions(blog.reactions)}
                       </span>
                     </div>
                   </div>
