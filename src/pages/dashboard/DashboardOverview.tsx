@@ -3,20 +3,23 @@ import { useAuth } from "@/hooks/useAuth";
 import { useAllBlogs } from "@/hooks/useBlogs";
 import { useAllContacts } from "@/hooks/useContacts";
 import { useJobApplications, useUserJobApplications } from "@/hooks/useJobApplications";
-import { useUserProjects } from "@/hooks/useProjects";
+import { useAllProjects, useUserProjects } from "@/hooks/useProjects";
 import { useAllQuoteRequests, useUserQuoteRequests } from "@/hooks/useQuoteRequests";
 import { useServiceInquiries, useUserServiceInquiries } from "@/hooks/useServiceInquiries";
 import { useExchangeRates, DEFAULT_EXCHANGE_RATES } from "@/hooks/usePricing";
 import { formatCurrency, toCurrency } from "@/lib/currency";
-import { Briefcase, Clock, DollarSign, FileText, Mail, MessageSquare, Users } from "lucide-react";
+import { PermissionKey } from "@/lib/permissions";
+import { Briefcase, Clock, DollarSign, FileText, FolderKanban, Mail, MessageSquare, Users } from "lucide-react";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
 
 function AdminOverview() {
+  const { isAdmin, hasPermission } = useAuth();
   const { data: contacts } = useAllContacts();
   const { data: quoteRequests } = useAllQuoteRequests();
   const { data: blogs } = useAllBlogs();
   const { data: applications } = useJobApplications();
   const { data: serviceInquiries } = useServiceInquiries();
+  const { data: projects } = useAllProjects();
   const { data: exchangeRates = DEFAULT_EXCHANGE_RATES } = useExchangeRates();
 
   const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -26,16 +29,34 @@ function AdminOverview() {
   ).length || 0;
   const pendingQuotes = quoteRequests?.filter(q => q.status === "pending").length || 0;
   const publishedBlogs = blogs?.filter(b => b.published).length || 0;
+  const totalBlogViews = blogs?.reduce((sum, b) => sum + (b.views_count || 0), 0) || 0;
   const pendingApplications = applications?.filter(a => a.status === "pending").length || 0;
   const newInquiries = serviceInquiries?.filter(i => i.status === "new").length || 0;
+  const activeProjects = projects?.filter(p => p.status !== "delivered").length || 0;
 
-  const stats = [
+  const allStats: Array<{
+    title: string;
+    value: number;
+    description: string;
+    icon: React.ComponentType<{ className?: string }>;
+    href: string;
+    permission: PermissionKey;
+  }> = [
+    {
+      title: "Projets clients",
+      value: projects?.length || 0,
+      description: `${activeProjects} en cours`,
+      icon: FolderKanban,
+      href: "/dashboard/projects",
+      permission: "projects_read",
+    },
     {
       title: "Total messages",
       value: contacts?.length || 0,
       description: `${newContacts} nouveaux (${newContactsThisWeek} cette semaine)`,
       icon: Mail,
       href: "/dashboard/contacts",
+      permission: "contacts",
     },
     {
       title: "Demandes de devis",
@@ -43,6 +64,7 @@ function AdminOverview() {
       description: `${pendingQuotes} en attente`,
       icon: DollarSign,
       href: "/dashboard/quotes",
+      permission: "quotes_read",
     },
     {
       title: "Demandes de service",
@@ -50,6 +72,7 @@ function AdminOverview() {
       description: `${newInquiries} nouvelles`,
       icon: MessageSquare,
       href: "/dashboard/service-inquiries",
+      permission: "inquiries_read",
     },
     {
       title: "Candidatures",
@@ -57,15 +80,19 @@ function AdminOverview() {
       description: `${pendingApplications} en attente`,
       icon: Briefcase,
       href: "/dashboard/applications",
+      permission: "applications_read",
     },
     {
       title: "Articles",
       value: blogs?.length || 0,
-      description: `${publishedBlogs} publiés`,
+      description: `${publishedBlogs} publiés · ${totalBlogViews} vues`,
       icon: FileText,
       href: "/dashboard/blogs",
+      permission: "blogs",
     },
   ];
+
+  const stats = allStats.filter((s) => hasPermission(s.permission));
 
   const recentContacts = contacts?.slice(0, 5) || [];
   const recentQuotes = quoteRequests?.slice(0, 5) || [];
@@ -74,14 +101,16 @@ function AdminOverview() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-primary">Vue d'ensemble</h1>
+        <h1 className="text-3xl font-bold text-primary">
+          {isAdmin ? "Vue d'ensemble Administrateur" : "Vue d'ensemble Équipe"}
+        </h1>
         <p className="text-foreground mt-1">
           Suivez vos indicateurs et votre activité récente
         </p>
       </div>
 
       {/* Stats Grid */}
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {stats.map((stat) => (
           <Link key={stat.title} to={stat.href} className="block">
             <Card className="group bg-card border-0 shadow-[0_2px_10px_rgba(0,0,0,0.02)] rounded-2xl hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1 transition-all duration-300 h-full cursor-pointer">
