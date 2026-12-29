@@ -4,11 +4,13 @@ import CTA from "@/components/CTA";
 import FadeIn from "@/components/FadeIn";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import { useBlog, usePublishedBlogs } from "@/hooks/useBlogs";
+import { BlogReactions } from "@/components/BlogReactions";
+import { useBlog, useIncrementBlogView, usePublishedBlogs } from "@/hooks/useBlogs";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { buildBlogSharePayload } from "@/lib/socialShare";
+import { buildBlogSharePayload, nativeShareBlogWithImage } from "@/lib/socialShare";
 import DOMPurify from "dompurify";
-import { Facebook, Twitter, Linkedin, Link2, MessageCircle, Send } from "lucide-react";
+import { Eye, Facebook, Twitter, Linkedin, Link2, MessageCircle, Send, Share2 } from "lucide-react";
+import { useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
 import { useTranslation } from "react-i18next";
@@ -20,7 +22,18 @@ const BlogDetail = () => {
   const { slug } = useParams();
   const { data: post, isLoading } = useBlog(slug || "");
   const { data: allBlogs } = usePublishedBlogs();
+  const incrementView = useIncrementBlogView();
   usePageTitle(post?.title);
+
+  // Compter une vue unique par session navigateur et par article
+  useEffect(() => {
+    if (!post?.id) return;
+    const key = `labographie-viewed-${post.id}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    incrementView.mutate(post.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [post?.id]);
 
   const relatedPosts = allBlogs?.filter((p) => p.slug !== slug).slice(0, 3) || [];
 
@@ -70,9 +83,20 @@ const BlogDetail = () => {
         <section className="pt-32 pb-8 bg-background">
           <div className="container-custom section-padding">
             {/* Meta */}
-            <p className="text-muted-foreground text-sm text-center mb-4">
-              {formattedDate} · {post.read_time}
-            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2 text-muted-foreground text-sm text-center mb-4">
+              <span>{formattedDate}</span>
+              <span>·</span>
+              <span>{post.read_time}</span>
+              {typeof post.views_count === "number" && (
+                <>
+                  <span>·</span>
+                  <span className="inline-flex items-center gap-1">
+                    <Eye className="w-4 h-4" />
+                    {post.views_count} {post.views_count > 1 ? "vues" : "vue"}
+                  </span>
+                </>
+              )}
+            </div>
 
             {/* Title */}
             <h1 className="text-primary text-center max-w-3xl mx-auto mb-10">
@@ -152,10 +176,24 @@ const BlogDetail = () => {
                 </>
               )}
 
+              {/* Reactions Section */}
+              <BlogReactions blogId={post.id} initialReactions={post.reactions} />
+
               {/* Share Section */}
               <div className="flex flex-col sm:flex-row items-center justify-between py-6 px-6 sm:px-8 rounded-2xl bg-muted border border-border shadow-sm gap-4">
                 <span className="text-secondary text-base font-bold">{t("blog.detail.shareTitle")}</span>
                 <div className="flex flex-wrap justify-center gap-3">
+                  {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
+                    <button
+                      type="button"
+                      onClick={() => nativeShareBlogWithImage(sharePayload)}
+                      className="h-12 px-4 rounded-full bg-primary text-primary-foreground flex items-center gap-2 text-sm font-semibold hover:bg-primary/90 transition-all shadow-sm hover:shadow-md hover:-translate-y-1 cursor-pointer"
+                      title="Partager avec l'image de couverture"
+                    >
+                      <Share2 className="h-4 w-4" />
+                      <span>Partager avec la photo</span>
+                    </button>
+                  )}
                   <a
                     href={`https://wa.me/?text=${encodeURIComponent(sharePayload.whatsappMessage)}`}
                     target="_blank"

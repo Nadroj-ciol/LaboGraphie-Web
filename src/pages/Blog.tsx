@@ -3,8 +3,9 @@ import CTA from "@/components/CTA";
 import FadeIn from "@/components/FadeIn";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
-import { usePublishedBlogs } from "@/hooks/useBlogs";
+import { getTotalReactions, usePublishedBlogs } from "@/hooks/useBlogs";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { Eye, Heart } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
@@ -141,9 +142,25 @@ const Blog = () => {
                         {post.title}
                       </h5>
                     </Link>
-                    <p className="text-muted-foreground font-medium text-base">
-                      {new Date(post.created_at).toLocaleDateString(dateLocale, { month: 'long', day: 'numeric', year: 'numeric' })} · {post.read_time}
-                    </p>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-muted-foreground font-medium text-sm">
+                      <span>
+                        {new Date(post.created_at).toLocaleDateString(dateLocale, { month: 'long', day: 'numeric', year: 'numeric' })} · {post.read_time}
+                      </span>
+                      <span className="inline-flex items-center gap-3 text-xs">
+                        {typeof post.views_count === "number" && (
+                          <span className="inline-flex items-center gap-1" title="Vues">
+                            <Eye className="w-3.5 h-3.5" />
+                            {post.views_count}
+                          </span>
+                        )}
+                        {getTotalReactions(post.reactions) > 0 && (
+                          <span className="inline-flex items-center gap-1" title="Réactions">
+                            <Heart className="w-3.5 h-3.5 text-rose-500" />
+                            {getTotalReactions(post.reactions)}
+                          </span>
+                        )}
+                      </span>
+                    </div>
                   </article>
               </FadeIn>)}
             </div>
