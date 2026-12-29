@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { site } from "@/data/site";
 import { useAuth } from "@/hooks/useAuth";
 import { PROJECT_STATUS_META, ProjectStatus, useUserProjects } from "@/hooks/useProjects";
+import { TASK_STATUS_META, useClientVisibleTasks } from "@/hooks/useTasks";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import { WhatsAppIcon } from "@/components/BrandIcons";
@@ -28,6 +29,7 @@ const ORDERED_STAGES: ProjectStatus[] = [
 export default function UserProjects() {
   const { user } = useAuth();
   const { data: projects = [], isLoading } = useUserProjects(user?.id, user?.email);
+  const { data: visibleTasks = [] } = useClientVisibleTasks(projects.map((p) => p.id));
 
   return (
     <div className="space-y-6">
@@ -140,6 +142,39 @@ export default function UserProjects() {
                       </div>
                     </div>
                   )}
+
+                  {/* Tâches partagées avec le client */}
+                  {(() => {
+                    const projectVisibleTasks = visibleTasks.filter((t) => t.project_id === project.id);
+                    if (projectVisibleTasks.length === 0) return null;
+                    return (
+                      <div className="space-y-2">
+                        <h4 className="text-sm font-semibold text-foreground">Actions & étapes suivies</h4>
+                        <div className="space-y-2">
+                          {projectVisibleTasks.map((t) => (
+                            <div
+                              key={t.id}
+                              className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-muted/30 border border-border/50 text-sm"
+                            >
+                              <div className="flex items-center gap-2.5 min-w-0">
+                                {t.status === "done" ? (
+                                  <CheckCircle2 className="h-4 w-4 text-emerald-600 flex-shrink-0" />
+                                ) : (
+                                  <Circle className="h-4 w-4 text-primary/70 flex-shrink-0" />
+                                )}
+                                <span className={t.status === "done" ? "line-through text-muted-foreground" : "text-foreground"}>
+                                  {t.title}
+                                </span>
+                              </div>
+                              <Badge variant="outline" className={`text-[11px] shrink-0 ${TASK_STATUS_META[t.status].badgeClass}`}>
+                                {TASK_STATUS_META[t.status].label}
+                              </Badge>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
 
                   {/* Pied de carte : livraison + actions */}
                   <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-border/60">

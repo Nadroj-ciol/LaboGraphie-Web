@@ -181,6 +181,7 @@ export default function DashboardTeam() {
       quotes_write: "quotes_read",
       inquiries_write: "inquiries_read",
       projects_write: "projects_read",
+      tasks_write: "tasks_read",
       careers_write: "careers_read",
       applications_write: "applications_read",
     };
@@ -188,6 +189,7 @@ export default function DashboardTeam() {
       quotes_read: "quotes_write",
       inquiries_read: "inquiries_write",
       projects_read: "projects_write",
+      tasks_read: "tasks_write",
       careers_read: "careers_write",
       applications_read: "applications_write",
     };

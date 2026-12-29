@@ -10,6 +10,9 @@ export type ProjectStatus =
   | "delivered"
   | "maintenance";
 
+export type ProjectType = "client" | "internal";
+export type ProjectPriority = "low" | "medium" | "high" | "urgent";
+
 export interface ProjectMilestone {
   id: string;
   title: string;
@@ -25,6 +28,9 @@ export interface ClientProject {
   title: string;
   description: string | null;
   service_slug: string | null;
+  project_type?: ProjectType;
+  priority?: ProjectPriority;
+  lead_id?: string | null;
   status: ProjectStatus;
   progress: number;
   milestones: ProjectMilestone[];
@@ -43,6 +49,9 @@ export interface ClientProjectInsert {
   title: string;
   description?: string | null;
   service_slug?: string | null;
+  project_type?: ProjectType;
+  priority?: ProjectPriority;
+  lead_id?: string | null;
   status?: ProjectStatus;
   progress?: number;
   milestones?: ProjectMilestone[];
@@ -96,8 +105,9 @@ export const useUserProjects = (userId?: string, email?: string | null) => {
       const rows = (data || []) as unknown as ClientProject[];
       return rows.filter(
         (p) =>
-          (userId && p.user_id === userId) ||
-          (email && p.client_email.toLowerCase() === email.toLowerCase()),
+          p.project_type !== "internal" &&
+          ((userId && p.user_id === userId) ||
+            (email && p.client_email.toLowerCase() === email.toLowerCase())),
       );
     },
   });

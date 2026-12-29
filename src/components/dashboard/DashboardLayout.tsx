@@ -10,16 +10,17 @@ import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { DashboardSidebar } from "./DashboardSidebar";
 
-const ROUTE_PERMISSION_MAP: Array<{ prefix: string; permission: PermissionKey }> = [
-  { prefix: "/dashboard/contacts", permission: "contacts" },
-  { prefix: "/dashboard/quotes", permission: "quotes_read" },
-  { prefix: "/dashboard/service-inquiries", permission: "inquiries_read" },
-  { prefix: "/dashboard/blogs", permission: "blogs" },
-  { prefix: "/dashboard/careers", permission: "careers_read" },
-  { prefix: "/dashboard/applications", permission: "applications_read" },
-  { prefix: "/dashboard/projects", permission: "projects_read" },
-  { prefix: "/dashboard/pricing", permission: "pricing" },
-  { prefix: "/dashboard/team", permission: "team_manage" },
+const ROUTE_PERMISSION_MAP: Array<{ prefix: string; anyOf: PermissionKey[] }> = [
+  { prefix: "/dashboard/contacts", anyOf: ["contacts"] },
+  { prefix: "/dashboard/quotes", anyOf: ["quotes_read"] },
+  { prefix: "/dashboard/service-inquiries", anyOf: ["inquiries_read"] },
+  { prefix: "/dashboard/blogs", anyOf: ["blogs"] },
+  { prefix: "/dashboard/careers", anyOf: ["careers_read"] },
+  { prefix: "/dashboard/applications", anyOf: ["applications_read"] },
+  { prefix: "/dashboard/projects", anyOf: ["projects_read"] },
+  { prefix: "/dashboard/tasks", anyOf: ["tasks_read", "tasks_write", "projects_read", "projects_write"] },
+  { prefix: "/dashboard/pricing", anyOf: ["pricing"] },
+  { prefix: "/dashboard/team", anyOf: ["team_manage"] },
 ];
 
 export function DashboardLayout() {
@@ -36,7 +37,7 @@ export function DashboardLayout() {
   const location = useLocation();
 
   const matchedRule = ROUTE_PERMISSION_MAP.find((r) => location.pathname.startsWith(r.prefix));
-  const isAllowed = !matchedRule || hasPermission(matchedRule.permission);
+  const isAllowed = !matchedRule || matchedRule.anyOf.some((perm) => hasPermission(perm));
 
   useEffect(() => {
     if (loading) return;

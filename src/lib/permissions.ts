@@ -14,6 +14,8 @@ export type PermissionKey =
   | "applications_write"
   | "projects_read"
   | "projects_write"
+  | "tasks_read"
+  | "tasks_write"
   | "pricing"
   | "team_manage";
 
@@ -39,6 +41,8 @@ export const DEFAULT_TEAM_PERMISSIONS: UserPermissions = {
   applications_write: false,
   projects_read: true,
   projects_write: false,
+  tasks_read: true,
+  tasks_write: false,
   pricing: false,
   team_manage: false,
 };
@@ -75,6 +79,8 @@ export const TEAM_PERMISSION_PRESETS: PermissionPreset[] = [
       applications_write: false,
       projects_read: false,
       projects_write: false,
+      tasks_read: true,
+      tasks_write: false,
       pricing: false,
       team_manage: false,
     },
@@ -82,7 +88,7 @@ export const TEAM_PERMISSION_PRESETS: PermissionPreset[] = [
   {
     id: "pm",
     label: "Chef de projet / Tech",
-    description: "Projets, Devis, Demandes, Messages et Blog en lecture/écriture",
+    description: "Projets, Tâches, Devis, Demandes, Messages et Blog en lecture/écriture",
     permissions: {
       overview: true,
       blogs: true,
@@ -97,6 +103,8 @@ export const TEAM_PERMISSION_PRESETS: PermissionPreset[] = [
       applications_write: false,
       projects_read: true,
       projects_write: true,
+      tasks_read: true,
+      tasks_write: true,
       pricing: false,
       team_manage: false,
     },
@@ -119,6 +127,8 @@ export const TEAM_PERMISSION_PRESETS: PermissionPreset[] = [
       applications_write: true,
       projects_read: false,
       projects_write: false,
+      tasks_read: true,
+      tasks_write: false,
       pricing: false,
       team_manage: false,
     },
@@ -140,8 +150,10 @@ export const PERMISSION_DEFINITIONS: PermissionDefinition[] = [
   { key: "quotes_write", label: "Devis (gestion)", description: "Modifier le statut, convertir en projet ou supprimer un devis", group: "Relation client" },
   { key: "inquiries_read", label: "Demandes de service (lecture)", description: "Consulter les demandes de service", group: "Relation client" },
   { key: "inquiries_write", label: "Demandes de service (gestion)", description: "Mettre à jour ou supprimer les demandes de service", group: "Relation client" },
-  { key: "projects_read", label: "Projets clients (lecture)", description: "Consulter le suivi des projets clients", group: "Projets" },
-  { key: "projects_write", label: "Projets clients (gestion)", description: "Créer et mettre à jour l'avancement des projets clients", group: "Projets" },
+  { key: "projects_read", label: "Projets (lecture)", description: "Consulter le suivi des projets clients et internes", group: "Projets" },
+  { key: "projects_write", label: "Projets (gestion)", description: "Créer et mettre à jour l'avancement des projets", group: "Projets" },
+  { key: "tasks_read", label: "Tâches & Kanban (lecture)", description: "Voir les tâches d'équipe et faire avancer ses tâches assignées", group: "Projets" },
+  { key: "tasks_write", label: "Tâches & Kanban (gestion)", description: "Créer, assigner, réorganiser et supprimer toutes les tâches", group: "Projets" },
   { key: "careers_read", label: "Offres d'emploi (lecture)", description: "Voir les offres d'emploi", group: "Recrutement" },
   { key: "careers_write", label: "Offres d'emploi (gestion)", description: "Créer, modifier ou fermer des offres d'emploi", group: "Recrutement" },
   { key: "applications_read", label: "Candidatures (lecture)", description: "Consulter les candidatures et CV reçus", group: "Recrutement" },
