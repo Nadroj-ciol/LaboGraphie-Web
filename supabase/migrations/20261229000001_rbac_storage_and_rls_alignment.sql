@@ -51,7 +51,7 @@ CREATE POLICY "Team members can read all careers"
   TO authenticated
   USING (public.has_permission(auth.uid(), 'careers_read'));
 
--- 4. Tables 'service_pricing' & 'exchange_rates' : gestion pour 'pricing'
+-- 4. Tables 'service_pricing' & 'system_settings' : gestion pour 'pricing'
 DROP POLICY IF EXISTS "Team members with pricing perm can manage service_pricing" ON public.service_pricing;
 CREATE POLICY "Team members with pricing perm can manage service_pricing"
   ON public.service_pricing FOR ALL
@@ -59,9 +59,9 @@ CREATE POLICY "Team members with pricing perm can manage service_pricing"
   USING (public.has_permission(auth.uid(), 'pricing'))
   WITH CHECK (public.has_permission(auth.uid(), 'pricing'));
 
-DROP POLICY IF EXISTS "Team members with pricing perm can manage exchange_rates" ON public.exchange_rates;
-CREATE POLICY "Team members with pricing perm can manage exchange_rates"
-  ON public.exchange_rates FOR ALL
+DROP POLICY IF EXISTS "Team members with pricing perm can manage system_settings" ON public.system_settings;
+CREATE POLICY "Team members with pricing perm can manage system_settings"
+  ON public.system_settings FOR ALL
   TO authenticated
   USING (public.has_permission(auth.uid(), 'pricing'))
   WITH CHECK (public.has_permission(auth.uid(), 'pricing'));
