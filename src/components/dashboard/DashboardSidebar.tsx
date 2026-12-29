@@ -95,13 +95,13 @@ export function DashboardSidebar() {
       className={`${collapsed ? "w-14" : "w-60"} border-r-0 shadow-[4px_0_24px_rgba(0,0,0,0.02)] transition-all duration-300 z-30`}
       collapsible="icon"
     >
-      <div className="flex items-center justify-between p-4 border-b border-border bg-card/80 backdrop-blur-md">
+      <div className="flex items-center justify-between gap-2 p-4 border-b border-border bg-card/80 backdrop-blur-md">
         {!collapsed && (
-          <Link to="/">
+          <Link to="/" className="min-w-0 truncate">
             <Logo />
           </Link>
         )}
-        <SidebarTrigger className={collapsed ? "mx-auto" : ""} />
+        <SidebarTrigger className={`flex-shrink-0 ${collapsed ? "mx-auto" : ""}`} />
       </div>
 
       <SidebarContent className="pt-4 bg-card">

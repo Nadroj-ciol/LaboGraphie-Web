@@ -594,6 +594,7 @@ export default function DashboardBlogs() {
                         variant="outline"
                         size="icon"
                         onClick={() => handleEdit(blog)}
+                        aria-label={`Modifier l'article ${blog.title}`}
                         className="h-9 w-9 text-muted-foreground hover:text-primary hover:bg-primary/5 hover:border-primary/20"
                       >
                         <Edit2 className="w-4 h-4" />
@@ -604,6 +605,7 @@ export default function DashboardBlogs() {
                           <Button
                             variant="outline"
                             size="icon"
+                            aria-label={`Supprimer l'article ${blog.title}`}
                             className="h-9 w-9 text-muted-foreground hover:text-destructive hover:bg-destructive/10 hover:border-destructive/20"
                           >
                             <Trash2 className="w-4 h-4" />
