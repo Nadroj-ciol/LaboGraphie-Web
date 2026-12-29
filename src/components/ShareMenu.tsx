@@ -1,4 +1,4 @@
-import { Share2, MessageCircle, Send, Twitter, Link2, Facebook, Linkedin } from "lucide-react";
+import { Share2, MessageCircle, Send, Twitter, Link2, Facebook, Linkedin, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
 import {
@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Blog } from "@/hooks/useBlogs";
-import { buildBlogSharePayload } from "@/lib/socialShare";
+import { buildBlogSharePayload, nativeShareBlogWithImage } from "@/lib/socialShare";
 
 interface ShareMenuProps {
   post: Blog;
@@ -18,12 +18,23 @@ interface ShareMenuProps {
 export const ShareMenu = ({ post, className }: ShareMenuProps) => {
   const { i18n, t } = useTranslation();
   const payload = buildBlogSharePayload(post, i18n.language);
+  const supportsNativeShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   const handleCopyLink = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     navigator.clipboard.writeText(payload.url);
     toast.success(t("blog.detail.linkCopied", "Lien copié dans le presse-papiers !"));
+  };
+
+  const handleNativeShare = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const ok = await nativeShareBlogWithImage(payload);
+    if (!ok) {
+      navigator.clipboard.writeText(payload.whatsappMessage);
+      toast.success("Texte et lien copiés !");
+    }
   };
 
   return (
@@ -40,6 +51,14 @@ export const ShareMenu = ({ post, className }: ShareMenuProps) => {
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-60 rounded-xl p-2 z-50">
+          {supportsNativeShare && (
+            <DropdownMenuItem onClick={handleNativeShare} className="cursor-pointer mb-1 hover:bg-primary/10 hover:text-primary font-medium">
+              <div className="flex items-center gap-3 w-full">
+                <ImageIcon className="w-4 h-4" />
+                <span>Partager avec la photo</span>
+              </div>
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem asChild className="cursor-pointer mb-1 hover:bg-[#25D366]/10 hover:text-[#25D366]">
             <a
               href={`https://wa.me/?text=${encodeURIComponent(payload.whatsappMessage)}`}

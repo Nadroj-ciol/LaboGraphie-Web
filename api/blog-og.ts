@@ -137,11 +137,14 @@ export default async function handler(req: VercelRequestLike, res: VercelRespons
   <meta name="twitter:title" content="${safeTitle}" />
   <meta name="twitter:description" content="${safeDescription}" />
   <meta name="twitter:image" content="${safeImage}" />
-
-  <meta http-equiv="refresh" content="0;url=${safeUrl}" />
 </head>
 <body>
-  <p><a href="${safeUrl}">${safeTitle}</a></p>
+  <article>
+    <h1>${safeTitle}</h1>
+    <p>${safeDescription}</p>
+    <img src="${safeImage}" alt="${safeTitle}" />
+    <p><a href="${safeUrl}">${safeTitle}</a></p>
+  </article>
 </body>
 </html>`;
 
