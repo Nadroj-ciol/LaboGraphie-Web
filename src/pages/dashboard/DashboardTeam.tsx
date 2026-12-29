@@ -212,9 +212,9 @@ export default function DashboardTeam() {
 
       {error && (
         <Card className="border-destructive/50 bg-destructive/5">
-          <CardContent className="pt-6 text-sm text-destructive">
-            Impossible de charger la liste des comptes. Assurez-vous d'avoir exécuté la migration SQL{" "}
-            <code className="font-mono">20261228000000_rbac_projects_recruitment_blogs.sql</code> dans Supabase.
+          <CardContent className="pt-6 text-sm text-destructive space-y-1">
+            <p className="font-semibold">Impossible de charger la liste des comptes :</p>
+            <p className="font-mono text-xs">{error instanceof Error ? error.message : String(error)}</p>
           </CardContent>
         </Card>
       )}

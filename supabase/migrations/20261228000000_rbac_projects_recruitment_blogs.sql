@@ -125,15 +125,15 @@ BEGIN
   RETURN QUERY
   SELECT
     p.user_id,
-    p.email,
-    p.full_name,
-    p.phone,
-    p.avatar_url,
-    public.get_user_role(p.user_id) AS role,
+    p.email::text,
+    p.full_name::text,
+    p.phone::text,
+    p.avatar_url::text,
+    public.get_user_role(p.user_id)::text AS role,
     p.permissions,
-    p.job_title,
+    p.job_title::text,
     p.suspended_until,
-    p.suspension_reason,
+    p.suspension_reason::text,
     p.hired_from_application_id,
     p.created_at
   FROM public.profiles p
@@ -146,6 +146,8 @@ BEGIN
     p.created_at DESC;
 END;
 $$;
+
+GRANT EXECUTE ON FUNCTION public.admin_list_users() TO authenticated;
 
 -- Mise à jour du rôle, des permissions et de la suspension par le Super Admin
 CREATE OR REPLACE FUNCTION public.admin_set_user_access(
@@ -211,6 +213,10 @@ BEGIN
   DELETE FROM auth.users WHERE id = _target_user_id;
 END;
 $$;
+
+GRANT EXECUTE ON FUNCTION public.admin_set_user_access(uuid, app_role, jsonb, text, timestamp with time zone, text, uuid) TO authenticated;
+GRANT EXECUTE ON FUNCTION public.admin_delete_user_account(uuid) TO authenticated;
+NOTIFY pgrst, 'reload schema';
 
 -- =============================================================================
 -- 3. POLITIQUES RLS POUR MEMBRES D'ÉQUIPE (MODERATOR AVEC PERMISSIONS)
