@@ -70,7 +70,7 @@ const getFounders = (t: (key: string) => string): TeamMember[] => [{
 }];
 
 const getEngineeringTeam = (t: (key: string) => string): TeamMember[] => [{
-  name: "TOUNKO Mélanie",
+  name: "NTOUNKO TCHAMO Mélanie",
   role: t("about.teamMelanieRole"),
   bio: t("about.teamMelanieBio"),
   image: melaniePortrait,

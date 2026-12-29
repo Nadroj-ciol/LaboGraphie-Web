@@ -16,7 +16,9 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { PermissionKey } from "@/lib/permissions";
 import {
+  Activity,
   Briefcase,
+  CheckSquare,
   DollarSign,
   FileCheck2,
   FileText,
@@ -38,6 +40,7 @@ interface SidebarNavItem {
   url: string;
   icon: React.ComponentType<{ className?: string }>;
   permission?: PermissionKey;
+  anyOfPermissions?: PermissionKey[];
 }
 
 const teamItems: SidebarNavItem[] = [
@@ -45,11 +48,13 @@ const teamItems: SidebarNavItem[] = [
   { title: "Messages", url: "/dashboard/contacts", icon: Mail, permission: "contacts" },
   { title: "Devis", url: "/dashboard/quotes", icon: DollarSign, permission: "quotes_read" },
   { title: "Demandes de service", url: "/dashboard/service-inquiries", icon: MessageSquare, permission: "inquiries_read" },
-  { title: "Projets clients", url: "/dashboard/projects", icon: FolderKanban, permission: "projects_read" },
+  { title: "Projets", url: "/dashboard/projects", icon: FolderKanban, permission: "projects_read" },
+  { title: "Tâches & Kanban", url: "/dashboard/tasks", icon: CheckSquare, anyOfPermissions: ["tasks_read", "tasks_write", "projects_read", "projects_write"] },
   { title: "Articles", url: "/dashboard/blogs", icon: FileText, permission: "blogs" },
   { title: "Offres d'emploi", url: "/dashboard/careers", icon: Briefcase, permission: "careers_read" },
   { title: "Candidatures", url: "/dashboard/applications", icon: Users, permission: "applications_read" },
   { title: "Tarifs & Devises", url: "/dashboard/pricing", icon: Settings2, permission: "pricing" },
+  { title: "Journal & Logs", url: "/dashboard/logs", icon: Activity, permission: "audit_logs" },
   { title: "Équipe & Rôles", url: "/dashboard/team", icon: ShieldCheck, permission: "team_manage" },
   { title: "Profil", url: "/dashboard/profile", icon: User },
 ];
@@ -72,7 +77,10 @@ export function DashboardSidebar() {
   const { isAdmin, isTeamMember, hasPermission, loading, signOut } = useAuth();
 
   const items = isTeamMember
-    ? teamItems.filter((item) => !item.permission || hasPermission(item.permission))
+    ? teamItems.filter((item) => {
+        if (item.anyOfPermissions) return item.anyOfPermissions.some((p) => hasPermission(p));
+        return !item.permission || hasPermission(item.permission);
+      })
     : clientItems;
 
   const menuLabel = loading

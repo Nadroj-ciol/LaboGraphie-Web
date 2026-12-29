@@ -19,9 +19,9 @@ import { useExchangeRates, DEFAULT_EXCHANGE_RATES } from "@/hooks/usePricing";
 import { supabase } from "@/integrations/supabase/client";
 import { useQueryClient } from "@tanstack/react-query";
 import { formatCurrency, toCurrency } from "@/lib/currency";
-import { Clock, DollarSign, Mail, MapPin, Phone, Wrench } from "lucide-react";
+import { AlertCircle, CheckCircle2, Clock, DollarSign, Mail, MapPin, Phone, Sparkles, Wrench } from "lucide-react";
 import { site } from "@/data/site";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useLocalizedNavigate } from "@/hooks/useLocalizedNavigate";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
@@ -70,9 +70,72 @@ const Contact = () => {
     phone: "",
     email: "",
     service: quoteData?.serviceSlug || "",
+    budgetRange: "",
+    timeline: "normal",
     notes: "",
   });
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const EMAIL_DOMAINS = ["gmail.com", "yahoo.fr", "outlook.com", "icloud.com", "labographie.com"];
+
+  const fieldErrors = useMemo(() => {
+    const errs: { fullName?: string; phone?: string; email?: string } = {};
+    if (touched.fullName && formData.fullName.trim().length < 2) {
+      errs.fullName = "Veuillez saisir votre nom complet (2 caractères min.)";
+    }
+    const cleanPhone = formData.phone.replace(/[^\d+]/g, "");
+    if (touched.phone && cleanPhone.length < 7) {
+      errs.phone = "Veuillez saisir un numéro de téléphone valide";
+    }
+    if (touched.email && formData.email.trim()) {
+      const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim());
+      if (!ok) errs.email = "Format d'adresse e-mail invalide";
+    }
+    return errs;
+  }, [formData.fullName, formData.phone, formData.email, touched]);
+
+  const emailSuggestions = useMemo(() => {
+    const trimmed = formData.email.trim();
+    if (!trimmed || trimmed.includes(" ")) return [];
+    const atIndex = trimmed.indexOf("@");
+    if (atIndex === -1) {
+      if (trimmed.length < 2) return [];
+      return EMAIL_DOMAINS.slice(0, 3).map((d) => `${trimmed}@${d}`);
+    }
+    const local = trimmed.slice(0, atIndex);
+    const domain = trimmed.slice(atIndex + 1).toLowerCase();
+    if (!local) return [];
+    return EMAIL_DOMAINS
+      .filter((d) => d.startsWith(domain) && d !== domain)
+      .slice(0, 3)
+      .map((d) => `${local}@${d}`);
+  }, [formData.email]);
+
+  // Champ auto-calculé : délai de réponse estimé & priorité selon le contexte
+  const autoResponseMeta = useMemo(() => {
+    if (formData.timeline === "urgent" || quoteData?.urgency === "urgent") {
+      return { label: "Priorité haute · Réponse estimée sous 2h ouvrées", tone: "text-amber-700 bg-amber-500/10 border-amber-500/25" };
+    }
+    if (formData.budgetRange === "> 3M FCFA" || formData.budgetRange === "1M – 3M FCFA") {
+      return { label: "Accompagnement dédié · Réponse sous 4h ouvrées", tone: "text-primary bg-primary/10 border-primary/20" };
+    }
+    return { label: "Réponse garantie sous 24h ouvrées", tone: "text-emerald-700 bg-emerald-500/10 border-emerald-500/25" };
+  }, [formData.timeline, formData.budgetRange, quoteData?.urgency]);
+
+  const quickNoteSuggestions = useMemo(() => {
+    if (quoteData || planData) {
+      return [
+        "Je souhaite planifier un appel de cadrage cette semaine.",
+        "Pouvez-vous m'envoyer une proposition détaillée avec calendrier ?",
+      ];
+    }
+    return [
+      "Je souhaite un devis détaillé pour ce service.",
+      "Pouvons-nous organiser un appel découverte de 15 min ?",
+      "J'ai déjà un cahier des charges à vous partager.",
+    ];
+  }, [quoteData, planData]);
 
   // Pre-fill form with user data when logged in
   useEffect(() => {
@@ -98,10 +161,28 @@ const Contact = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!formData.fullName || !formData.phone) {
+    setTouched({ fullName: true, phone: true, email: true });
+
+    const cleanPhone = formData.phone.replace(/[^\d+]/g, "");
+    const emailInvalid =
+      Boolean(formData.email.trim()) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim());
+
+    if (formData.fullName.trim().length < 2 || cleanPhone.length < 7 || emailInvalid) {
       toast.error(t("contact.requiredFieldsError"));
       return;
     }
+
+    const enrichedNotes = [
+      formData.notes.trim(),
+      !quoteData && !planData && formData.service && formData.budgetRange
+        ? `[Budget envisagé : ${formData.budgetRange}]`
+        : "",
+      !quoteData && !planData && formData.service && formData.timeline
+        ? `[Délai souhaité : ${formData.timeline === "urgent" ? "Urgent (< 2 sem.)" : formData.timeline === "flexible" ? "Flexible" : "Normal (1–2 mois)"}]`
+        : "",
+    ]
+      .filter(Boolean)
+      .join("\n");
 
     setIsSubmitting(true);
 
@@ -161,11 +242,11 @@ const Contact = () => {
       } else {
         // Regular contact form - save to contacts table
         const { error } = await supabase.from("contacts").insert({
-          full_name: formData.fullName,
-          phone: formData.phone,
-          email: formData.email || null,
+          full_name: formData.fullName.trim(),
+          phone: formData.phone.trim(),
+          email: formData.email.trim() || null,
           service: formData.service || null,
-          notes: formData.notes || null,
+          notes: enrichedNotes || null,
         });
 
         if (error) throw error;
@@ -180,8 +261,11 @@ const Contact = () => {
         phone: "",
         email: "",
         service: "",
+        budgetRange: "",
+        timeline: "normal",
         notes: "",
       });
+      setTouched({});
     } catch (error) {
       console.error("Error submitting form:", error);
       toast.error(t("contact.submitError"));
@@ -301,79 +385,217 @@ const Contact = () => {
                   {quoteData || planData ? t("contact.yourInfo") : t("contact.titleDefault")}
                 </h2>
 
-                <form className="space-y-5" onSubmit={handleSubmit}>
+                <form className="space-y-5" onSubmit={handleSubmit} noValidate>
                   <div>
                     <label className="block font-medium text-foreground mb-2">
                       {t("contact.fullName")} <span className="text-destructive">*</span>
                     </label>
-                    <Input
-                      className="bg-transparent h-12"
-                      value={formData.fullName}
-                      onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
-                      required
-                    />
+                    <div className="relative">
+                      <Input
+                        autoComplete="name"
+                        className={`bg-transparent h-12 pr-9 ${
+                          fieldErrors.fullName ? "border-destructive focus-visible:ring-destructive" : ""
+                        }`}
+                        value={formData.fullName}
+                        onChange={(e) => setFormData({ ...formData, fullName: e.target.value })}
+                        onBlur={() => setTouched((prev) => ({ ...prev, fullName: true }))}
+                        aria-invalid={Boolean(fieldErrors.fullName)}
+                        required
+                      />
+                      {formData.fullName.trim().length >= 2 && !fieldErrors.fullName && (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 absolute right-3 top-1/2 -translate-y-1/2" />
+                      )}
+                    </div>
+                    {fieldErrors.fullName && (
+                      <p className="text-destructive text-xs mt-1 flex items-center gap-1">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        {fieldErrors.fullName}
+                      </p>
+                    )}
                   </div>
 
                   <div>
                     <label className="block font-medium text-foreground mb-2">
                       {t("contact.phone")} <span className="text-destructive">*</span>
                     </label>
-                    <Input
-                      type="tel"
-                      placeholder={t("contact.phonePlaceholder")}
-                      className="bg-transparent border-border"
-                      value={formData.phone}
-                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-                      required
-                    />
+                    <div className="relative">
+                      <Input
+                        type="tel"
+                        autoComplete="tel"
+                        placeholder={t("contact.phonePlaceholder")}
+                        className={`bg-transparent border-border pr-9 ${
+                          fieldErrors.phone ? "border-destructive focus-visible:ring-destructive" : ""
+                        }`}
+                        value={formData.phone}
+                        onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                        onBlur={() => setTouched((prev) => ({ ...prev, phone: true }))}
+                        aria-invalid={Boolean(fieldErrors.phone)}
+                        required
+                      />
+                      {formData.phone.replace(/[^\d+]/g, "").length >= 7 && !fieldErrors.phone && (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 absolute right-3 top-1/2 -translate-y-1/2" />
+                      )}
+                    </div>
+                    {fieldErrors.phone && (
+                      <p className="text-destructive text-xs mt-1 flex items-center gap-1">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        {fieldErrors.phone}
+                      </p>
+                    )}
                   </div>
 
                   <div>
                     <label className="block font-medium text-foreground mb-2">
                       {t("contact.email")}
                     </label>
-                    <Input
-                      type="email"
-                      placeholder={t("contact.emailPlaceholder")}
-                      className="bg-transparent border-border"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                    />
+                    <div className="relative">
+                      <Input
+                        type="email"
+                        autoComplete="email"
+                        placeholder={t("contact.emailPlaceholder")}
+                        className={`bg-transparent border-border pr-9 ${
+                          fieldErrors.email ? "border-destructive focus-visible:ring-destructive" : ""
+                        }`}
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
+                        aria-invalid={Boolean(fieldErrors.email)}
+                      />
+                      {formData.email.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim()) && (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500 absolute right-3 top-1/2 -translate-y-1/2" />
+                      )}
+                    </div>
+                    {emailSuggestions.length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim()) && (
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {emailSuggestions.map((s) => (
+                          <button
+                            key={s}
+                            type="button"
+                            onClick={() => {
+                              setFormData((prev) => ({ ...prev, email: s }));
+                              setTouched((prev) => ({ ...prev, email: true }));
+                            }}
+                            className="text-[11px] px-2.5 py-1 rounded-full bg-primary/10 hover:bg-primary/20 text-primary transition-colors inline-flex items-center gap-1"
+                          >
+                            <Sparkles className="w-2.5 h-2.5" />
+                            {s}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {fieldErrors.email && (
+                      <p className="text-destructive text-xs mt-1 flex items-center gap-1">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                        {fieldErrors.email}
+                      </p>
+                    )}
                   </div>
 
                   {!quoteData && !planData && (
-                    <div>
-                      <label className="block font-medium text-foreground mb-2">
-                        {t("contact.desiredService")}
-                      </label>
-                      <Select
-                        value={formData.service}
-                        onValueChange={(value) => setFormData({ ...formData, service: value })}
-                      >
-                        <SelectTrigger className="bg-transparent border-border">
-                          <SelectValue placeholder={t("contact.chooseServicePlaceholder")} />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {services.map((service) => (
-                            <SelectItem key={service.slug} value={service.slug}>
-                              {t(`services.items.${service.slug}.title`)}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+                    <>
+                      <div>
+                        <label className="block font-medium text-foreground mb-2">
+                          {t("contact.desiredService")}
+                        </label>
+                        <Select
+                          value={formData.service}
+                          onValueChange={(value) => setFormData({ ...formData, service: value })}
+                        >
+                          <SelectTrigger className="bg-transparent border-border">
+                            <SelectValue placeholder={t("contact.chooseServicePlaceholder")} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {services.map((service) => (
+                              <SelectItem key={service.slug} value={service.slug}>
+                                {t(`services.items.${service.slug}.title`)}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      {/* Affichage conditionnel dès qu'un service est sélectionné */}
+                      {formData.service && (
+                        <div className="grid sm:grid-cols-2 gap-4 p-4 rounded-xl bg-background/70 border border-border/70 animate-in fade-in-0 slide-in-from-top-1 duration-200">
+                          <div>
+                            <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
+                              Budget envisagé
+                            </label>
+                            <Select
+                              value={formData.budgetRange}
+                              onValueChange={(value) => setFormData({ ...formData, budgetRange: value })}
+                            >
+                              <SelectTrigger className="bg-background h-9 text-xs">
+                                <SelectValue placeholder="Sélectionner une tranche" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="< 300 000 FCFA">Moins de 300 000 FCFA</SelectItem>
+                                <SelectItem value="300k – 1M FCFA">300 000 – 1 000 000 FCFA</SelectItem>
+                                <SelectItem value="1M – 3M FCFA">1 000 000 – 3 000 000 FCFA</SelectItem>
+                                <SelectItem value="> 3M FCFA">Plus de 3 000 000 FCFA</SelectItem>
+                                <SelectItem value="À définir ensemble">À définir ensemble</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-semibold text-muted-foreground mb-1.5">
+                              Délai souhaité
+                            </label>
+                            <Select
+                              value={formData.timeline}
+                              onValueChange={(value) => setFormData({ ...formData, timeline: value })}
+                            >
+                              <SelectTrigger className="bg-background h-9 text-xs">
+                                <SelectValue />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="urgent">Urgent (&lt; 2 semaines)</SelectItem>
+                                <SelectItem value="normal">Normal (1 à 2 mois)</SelectItem>
+                                <SelectItem value="flexible">Flexible</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </div>
+                      )}
+                    </>
                   )}
 
                   <div>
-                    <label className="block font-medium text-foreground mb-2">
-                      {quoteData || planData ? t("contact.additionalNotes") : t("contact.message")}
-                    </label>
+                    <div className="flex items-center justify-between mb-2">
+                      <label className="block font-medium text-foreground">
+                        {quoteData || planData ? t("contact.additionalNotes") : t("contact.message")}
+                      </label>
+                      <span className="text-xs text-muted-foreground">
+                        {formData.notes.length} caractères
+                      </span>
+                    </div>
                     <Textarea
                       placeholder={t("contact.messagePlaceholder")}
                       className="bg-transparent border-border min-h-[120px]"
                       value={formData.notes}
                       onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                     />
+                    {!formData.notes.trim() && (
+                      <div className="flex flex-wrap gap-1.5 mt-2">
+                        {quickNoteSuggestions.map((suggestion) => (
+                          <button
+                            key={suggestion}
+                            type="button"
+                            onClick={() => setFormData((prev) => ({ ...prev, notes: suggestion }))}
+                            className="text-[11px] px-2.5 py-1 rounded-full bg-background hover:bg-primary/10 text-muted-foreground hover:text-primary border border-border transition-colors"
+                          >
+                            + {suggestion}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Indicateur auto-calculé du délai de prise en charge */}
+                  <div className={`text-xs font-medium px-3 py-2 rounded-xl border flex items-center gap-2 ${autoResponseMeta.tone}`}>
+                    <Clock className="w-3.5 h-3.5 shrink-0" />
+                    <span>{autoResponseMeta.label}</span>
                   </div>
 
                   <Button

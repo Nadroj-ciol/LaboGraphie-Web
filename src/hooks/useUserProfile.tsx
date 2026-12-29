@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { UserPermissions } from "@/lib/permissions";
 import { useQuery } from "@tanstack/react-query";
 
 export interface UserProfile {
@@ -8,6 +9,8 @@ export interface UserProfile {
   full_name: string | null;
   phone: string | null;
   avatar_url?: string | null;
+  job_title?: string | null;
+  permissions?: UserPermissions;
   created_at: string;
   updated_at: string;
 }

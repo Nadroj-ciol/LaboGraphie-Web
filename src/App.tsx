@@ -44,6 +44,8 @@ const DashboardQuotes = lazy(() => import("./pages/dashboard/DashboardQuotes"));
 const DashboardServiceInquiries = lazy(() => import("./pages/dashboard/DashboardServiceInquiries"));
 const DashboardPricing = lazy(() => import("./pages/dashboard/DashboardPricing"));
 const DashboardProjects = lazy(() => import("./pages/dashboard/DashboardProjects"));
+const DashboardTasks = lazy(() => import("./pages/dashboard/DashboardTasks"));
+const DashboardLogs = lazy(() => import("./pages/dashboard/DashboardLogs"));
 const DashboardTeam = lazy(() => import("./pages/dashboard/DashboardTeam"));
 const UserQuotes = lazy(() => import("./pages/dashboard/UserQuotes"));
 const UserServiceInquiries = lazy(() => import("./pages/dashboard/UserServiceInquiries"));
@@ -119,6 +121,8 @@ const App = () => (
                     <Route path="careers" element={<DashboardCareers />} />
                     <Route path="applications" element={<DashboardApplications />} />
                     <Route path="projects" element={<DashboardProjects />} />
+                    <Route path="tasks" element={<DashboardTasks />} />
+                    <Route path="logs" element={<DashboardLogs />} />
                     <Route path="team" element={<DashboardTeam />} />
                     <Route path="profile" element={<DashboardProfile />} />
                     <Route path="my-projects" element={<UserProjects />} />

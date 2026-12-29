@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useAuth } from "@/hooks/useAuth";
 import { useAllBlogs } from "@/hooks/useBlogs";
@@ -6,20 +7,24 @@ import { useJobApplications, useUserJobApplications } from "@/hooks/useJobApplic
 import { useAllProjects, useUserProjects } from "@/hooks/useProjects";
 import { useAllQuoteRequests, useUserQuoteRequests } from "@/hooks/useQuoteRequests";
 import { useServiceInquiries, useUserServiceInquiries } from "@/hooks/useServiceInquiries";
+import { TASK_PRIORITY_META, TASK_STATUS_META, useProjectTasks } from "@/hooks/useTasks";
 import { useExchangeRates, DEFAULT_EXCHANGE_RATES } from "@/hooks/usePricing";
 import { formatCurrency, toCurrency } from "@/lib/currency";
 import { PermissionKey } from "@/lib/permissions";
-import { Briefcase, Clock, DollarSign, FileText, FolderKanban, Mail, MessageSquare, Users } from "lucide-react";
+import { format, isBefore, startOfDay } from "date-fns";
+import { fr } from "date-fns/locale";
+import { Briefcase, CheckSquare, Clock, DollarSign, FileText, FolderKanban, Mail, MessageSquare, Users } from "lucide-react";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
 
 function AdminOverview() {
-  const { isAdmin, hasPermission } = useAuth();
+  const { user, isAdmin, hasPermission } = useAuth();
   const { data: contacts } = useAllContacts();
   const { data: quoteRequests } = useAllQuoteRequests();
   const { data: blogs } = useAllBlogs();
   const { data: applications } = useJobApplications();
   const { data: serviceInquiries } = useServiceInquiries();
   const { data: projects } = useAllProjects();
+  const { data: tasks = [] } = useProjectTasks(null, hasPermission("tasks_read"));
   const { data: exchangeRates = DEFAULT_EXCHANGE_RATES } = useExchangeRates();
 
   const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
@@ -33,6 +38,10 @@ function AdminOverview() {
   const pendingApplications = applications?.filter(a => a.status === "pending").length || 0;
   const newInquiries = serviceInquiries?.filter(i => i.status === "new").length || 0;
   const activeProjects = projects?.filter(p => p.status !== "delivered").length || 0;
+  const openTasks = tasks.filter(t => t.status !== "done");
+  const myOpenTasks = openTasks
+    .filter(t => t.assignee_id === user?.id)
+    .sort((a, b) => TASK_PRIORITY_META[b.priority].weight - TASK_PRIORITY_META[a.priority].weight);
 
   const allStats: Array<{
     title: string;
@@ -43,7 +52,15 @@ function AdminOverview() {
     permission: PermissionKey;
   }> = [
     {
-      title: "Projets clients",
+      title: "Tâches d'équipe",
+      value: openTasks.length,
+      description: `${myOpenTasks.length} assignée(s) à moi`,
+      icon: CheckSquare,
+      href: "/dashboard/tasks",
+      permission: "tasks_read",
+    },
+    {
+      title: "Projets",
       value: projects?.length || 0,
       description: `${activeProjects} en cours`,
       icon: FolderKanban,
@@ -135,6 +152,66 @@ function AdminOverview() {
 
       {/* Recent Activity - filtré selon les permissions actives */}
       <div className="grid gap-6 md:grid-cols-2">
+        {hasPermission("tasks_read") && (
+          <Card className="bg-card border-0 shadow-[0_2px_10px_rgba(0,0,0,0.02)] rounded-2xl overflow-hidden">
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <CheckSquare className="h-5 w-5 text-primary" />
+                  Mes tâches prioritaires
+                </CardTitle>
+                <CardDescription>Tâches en cours ou à faire qui vous sont assignées</CardDescription>
+              </div>
+              <Link
+                to="/dashboard/tasks?view=mine"
+                className="text-xs font-medium text-primary hover:underline shrink-0"
+              >
+                Voir tout →
+              </Link>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {myOpenTasks.length > 0 ? (
+                  myOpenTasks.slice(0, 4).map((task) => {
+                    const dueDateObj = task.due_date ? new Date(`${task.due_date}T00:00:00`) : null;
+                    const overdue = Boolean(dueDateObj && isBefore(dueDateObj, startOfDay(new Date())));
+                    return (
+                      <Link
+                        key={task.id}
+                        to="/dashboard/tasks?view=mine"
+                        className="flex items-center justify-between gap-3 p-3 rounded-lg bg-muted/60 hover:bg-muted transition-colors"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-medium truncate">{task.title}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {TASK_STATUS_META[task.status].label}
+                            {dueDateObj && (
+                              <span className={overdue ? " text-red-600 font-medium" : ""}>
+                                {" · "}Échéance {format(dueDateObj, "d MMM", { locale: fr })}
+                                {overdue ? " (en retard)" : ""}
+                              </span>
+                            )}
+                          </p>
+                        </div>
+                        <Badge variant="outline" className={`text-[10px] shrink-0 ${TASK_PRIORITY_META[task.priority].badgeClass}`}>
+                          {TASK_PRIORITY_META[task.priority].label}
+                        </Badge>
+                      </Link>
+                    );
+                  })
+                ) : (
+                  <p className="text-sm text-muted-foreground text-center py-4">
+                    Aucune tâche active assignée.{" "}
+                    <Link to="/dashboard/tasks" className="text-primary hover:underline">
+                      Ouvrir le Kanban
+                    </Link>
+                  </p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+
         {hasPermission("contacts") && (
         <Card className="bg-card border-0 shadow-[0_2px_10px_rgba(0,0,0,0.02)] rounded-2xl overflow-hidden">
           <CardHeader>
@@ -424,9 +501,10 @@ function UserOverview() {
 function TeamWelcomeView() {
   const { hasPermission } = useAuth();
   const quickLinks: Array<{ title: string; description: string; to: string; perm: PermissionKey; icon: React.ComponentType<{ className?: string }> }> = [
+    { title: "Tâches & Kanban", description: "Suivre et faire avancer vos tâches", to: "/dashboard/tasks", perm: "tasks_read", icon: CheckSquare },
+    { title: "Projets", description: "Suivre l'avancement des projets", to: "/dashboard/projects", perm: "projects_read", icon: FolderKanban },
     { title: "Articles & Blog", description: "Rédiger et publier des articles", to: "/dashboard/blogs", perm: "blogs", icon: FileText },
     { title: "Messages", description: "Consulter les messages entrants", to: "/dashboard/contacts", perm: "contacts", icon: Mail },
-    { title: "Projets clients", description: "Suivre l'avancement des projets", to: "/dashboard/projects", perm: "projects_read", icon: FolderKanban },
     { title: "Devis", description: "Consulter les demandes de devis", to: "/dashboard/quotes", perm: "quotes_read", icon: DollarSign },
     { title: "Candidatures", description: "Consulter les candidatures", to: "/dashboard/applications", perm: "applications_read", icon: Briefcase },
   ];

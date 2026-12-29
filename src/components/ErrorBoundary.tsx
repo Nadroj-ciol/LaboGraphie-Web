@@ -1,3 +1,4 @@
+import { logActivity } from "@/lib/activityLogger";
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
 interface ErrorBoundaryProps {
@@ -21,6 +22,17 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     console.error("Uncaught rendering error:", error, info);
+    void logActivity({
+      action: "error",
+      entityType: "system",
+      entityLabel: error.message || "Erreur de rendu frontend",
+      severity: "error",
+      details: {
+        name: error.name,
+        message: error.message,
+        componentStack: info.componentStack?.slice(0, 600),
+      },
+    });
   }
 
   render() {

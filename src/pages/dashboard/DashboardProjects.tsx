@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SearchSuggestion, SmartSearchInput } from "@/components/ui/smart-search-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,12 +25,23 @@ import {
   DEFAULT_PROJECT_MILESTONES,
   PROJECT_STATUS_META,
   ProjectMilestone,
+  ProjectPriority,
   ProjectStatus,
+  ProjectType,
   useAllProjects,
   useCreateProject,
   useDeleteProject,
   useUpdateProject,
 } from "@/hooks/useProjects";
+import {
+  TASK_STATUS_META,
+  TASK_STATUS_ORDER,
+  TaskStatus,
+  useCreateTask,
+  useProjectTasks,
+  useTeamDirectory,
+  useUpdateTask,
+} from "@/hooks/useTasks";
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import {
@@ -37,31 +49,40 @@ import {
   CheckSquare,
   ExternalLink,
   FolderKanban,
+  LayoutGrid,
   Loader2,
   Plus,
+  RefreshCw,
   Search,
   Square,
   Trash2,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 
 export default function DashboardProjects() {
-  const { hasPermission } = useAuth();
+  const { user, hasPermission } = useAuth();
   const canRead = hasPermission("projects_read");
   const canWrite = hasPermission("projects_write");
+  const canWriteTasks = hasPermission("tasks_write") || canWrite;
 
   const { data: projects = [], isLoading, error } = useAllProjects();
+  const { data: allTasks = [] } = useProjectTasks(null, canRead);
+  const { data: teamMembers = [] } = useTeamDirectory(canRead);
   const createProject = useCreateProject();
   const updateProject = useUpdateProject();
   const deleteProject = useDeleteProject();
+  const createTask = useCreateTask();
+  const updateTask = useUpdateTask();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState<"all" | ProjectType>("all");
 
   // Modale création
   const [createOpen, setCreateOpen] = useState(false);
+  const [newProjectType, setNewProjectType] = useState<ProjectType>("client");
   const [newTitle, setNewTitle] = useState("");
   const [newClientName, setNewClientName] = useState("");
   const [newClientEmail, setNewClientEmail] = useState("");
@@ -74,9 +95,12 @@ export default function DashboardProjects() {
   // Sheet édition
   const [selectedProject, setSelectedProject] = useState<ClientProject | null>(null);
   const [editStatus, setEditStatus] = useState<ProjectStatus>("scoping");
+  const [editPriority, setEditPriority] = useState<ProjectPriority>("medium");
+  const [editLeadId, setEditLeadId] = useState<string>("none");
   const [editProgress, setEditProgress] = useState<number>(15);
   const [editMilestones, setEditMilestones] = useState<ProjectMilestone[]>([]);
   const [newMilestoneTitle, setNewMilestoneTitle] = useState("");
+  const [quickTaskTitle, setQuickTaskTitle] = useState("");
   const [editDeliverableUrl, setEditDeliverableUrl] = useState("");
   const [editDeliveryDate, setEditDeliveryDate] = useState("");
   const [editLatestUpdate, setEditLatestUpdate] = useState("");
@@ -101,6 +125,8 @@ export default function DashboardProjects() {
   const openEditor = (p: ClientProject) => {
     setSelectedProject(p);
     setEditStatus(p.status);
+    setEditPriority(p.priority || "medium");
+    setEditLeadId(p.lead_id || "none");
     setEditProgress(p.progress);
     setEditMilestones(Array.isArray(p.milestones) ? p.milestones : []);
     setEditDeliverableUrl(p.deliverable_url || "");
@@ -108,6 +134,19 @@ export default function DashboardProjects() {
     setEditLatestUpdate(p.latest_update || "");
     setNewMilestoneTitle("");
   };
+
+  // Ouverture directe depuis /dashboard/projects?open=<id> (ex. depuis une tâche)
+  useEffect(() => {
+    const openId = searchParams.get("open");
+    if (!openId || projects.length === 0) return;
+    const target = projects.find((p) => p.id === openId);
+    if (target) {
+      openEditor(target);
+      const next = new URLSearchParams(searchParams);
+      next.delete("open");
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, projects, setSearchParams]);
 
   const filteredProjects = useMemo(() => {
     return projects.filter((p) => {
@@ -118,21 +157,42 @@ export default function DashboardProjects() {
         p.client_name.toLowerCase().includes(q) ||
         p.client_email.toLowerCase().includes(q);
       const matchesStatus = statusFilter === "all" || p.status === statusFilter;
-      return matchesSearch && matchesStatus;
+      const resolvedType: ProjectType = p.project_type || "client";
+      const matchesType = typeFilter === "all" || resolvedType === typeFilter;
+      return matchesSearch && matchesStatus && matchesType;
     });
-  }, [projects, search, statusFilter]);
+  }, [projects, search, statusFilter, typeFilter]);
+
+  const projectSearchSuggestions = useMemo<SearchSuggestion[]>(() => {
+    return projects.map((p) => ({
+      value: p.title,
+      label: p.title,
+      category: PROJECT_STATUS_META[p.status]?.label || p.status,
+      sublabel: p.client_name,
+    }));
+  }, [projects]);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTitle.trim() || !newClientName.trim() || !newClientEmail.trim()) return;
+    const resolvedClientName =
+      newProjectType === "internal"
+        ? newClientName.trim() || "LaboGraphie (Interne)"
+        : newClientName.trim();
+    const resolvedClientEmail =
+      newProjectType === "internal"
+        ? newClientEmail.trim() || "interne@labographie.com"
+        : newClientEmail.trim();
+
+    if (!newTitle.trim() || !resolvedClientName || !resolvedClientEmail) return;
 
     await createProject.mutateAsync({
       quote_request_id: newQuoteId,
       user_id: newUserId,
       service_slug: newServiceSlug,
+      project_type: newProjectType,
       title: newTitle.trim(),
-      client_name: newClientName.trim(),
-      client_email: newClientEmail.trim(),
+      client_name: resolvedClientName,
+      client_email: resolvedClientEmail,
       description: newDescription.trim() || null,
       estimated_delivery: newDelivery || null,
       status: "scoping",
@@ -142,6 +202,7 @@ export default function DashboardProjects() {
     });
 
     setCreateOpen(false);
+    setNewProjectType("client");
     setNewTitle("");
     setNewClientName("");
     setNewClientEmail("");
@@ -157,6 +218,8 @@ export default function DashboardProjects() {
     await updateProject.mutateAsync({
       id: selectedProject.id,
       status: editStatus,
+      priority: editPriority,
+      lead_id: editLeadId === "none" ? null : editLeadId,
       progress: Math.min(100, Math.max(0, Number(editProgress) || 0)),
       milestones: editMilestones,
       deliverable_url: editDeliverableUrl.trim() || null,
@@ -174,10 +237,10 @@ export default function DashboardProjects() {
         <div>
           <h1 className="text-3xl font-bold text-primary flex items-center gap-2">
             <FolderKanban className="h-8 w-8" />
-            Projets clients
+            Projets
           </h1>
           <p className="text-muted-foreground mt-1">
-            Suivez et partagez l'avancement des commandes et projets en cours avec vos clients.
+            Gérez vos projets clients et internes, suivez leurs jalons et leurs tâches d'équipe.
           </p>
         </div>
         {canWrite && (
@@ -199,15 +262,24 @@ export default function DashboardProjects() {
 
       {/* Filtres */}
       <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Rechercher par titre de projet, nom ou email client..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-10"
-          />
-        </div>
+        <SmartSearchInput
+          value={search}
+          onChange={setSearch}
+          suggestions={projectSearchSuggestions}
+          placeholder="Rechercher par titre de projet, nom ou email client..."
+          emptySuggestionsLabel="Projets récents"
+          className="flex-1"
+        />
+        <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as "all" | ProjectType)}>
+          <SelectTrigger className="w-full sm:w-44">
+            <SelectValue placeholder="Type" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Tous les types</SelectItem>
+            <SelectItem value="client">Projets clients</SelectItem>
+            <SelectItem value="internal">Projets internes</SelectItem>
+          </SelectContent>
+        </Select>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="w-full sm:w-52">
             <SelectValue placeholder="Filtrer par étape" />
@@ -240,17 +312,34 @@ export default function DashboardProjects() {
             const meta = PROJECT_STATUS_META[project.status] || PROJECT_STATUS_META.scoping;
             const doneCount = (project.milestones || []).filter((m) => m.done).length;
             const totalCount = (project.milestones || []).length;
+            const projectTasks = allTasks.filter((t) => t.project_id === project.id);
+            const doneTasksCount = projectTasks.filter((t) => t.status === "done").length;
 
             return (
               <Card
                 key={project.id}
-                className="bg-card border-border hover:border-primary/40 transition-colors cursor-pointer"
+                role="button"
+                tabIndex={0}
+                className="bg-card border-border hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-colors cursor-pointer"
                 onClick={() => openEditor(project)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    openEditor(project);
+                  }
+                }}
               >
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <CardTitle className="text-lg text-primary">{project.title}</CardTitle>
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <CardTitle className="text-lg text-primary">{project.title}</CardTitle>
+                        {project.project_type === "internal" && (
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                            Interne
+                          </Badge>
+                        )}
+                      </div>
                       <p className="text-xs text-muted-foreground mt-1">
                         {project.client_name} · {project.client_email}
                       </p>
@@ -279,14 +368,19 @@ export default function DashboardProjects() {
                     </p>
                   )}
 
-                  <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t border-border/60">
-                    <span>
-                      Jalons : {doneCount}/{totalCount}
-                    </span>
+                  <div className="flex items-center justify-between text-xs text-muted-foreground pt-2 border-t border-border/60 flex-wrap gap-2">
+                    <div className="flex items-center gap-3">
+                      <span>
+                        Jalons : {doneCount}/{totalCount}
+                      </span>
+                      <span>
+                        Tâches : <strong className="text-foreground">{doneTasksCount}/{projectTasks.length}</strong>
+                      </span>
+                    </div>
                     {project.estimated_delivery && (
                       <span className="flex items-center gap-1">
                         <Calendar className="h-3.5 w-3.5" />
-                        Livraison : {format(new Date(project.estimated_delivery), "d MMM yyyy", { locale: fr })}
+                        Livraison : {format(new Date(`${project.estimated_delivery}T00:00:00`), "d MMM yyyy", { locale: fr })}
                       </span>
                     )}
                   </div>
@@ -301,9 +395,21 @@ export default function DashboardProjects() {
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Créer un projet client</DialogTitle>
+            <DialogTitle>Créer un projet</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleCreate} className="space-y-4 mt-2">
+            <div className="space-y-1.5">
+              <Label>Type de projet</Label>
+              <Select value={newProjectType} onValueChange={(v) => setNewProjectType(v as ProjectType)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="client">Projet client</SelectItem>
+                  <SelectItem value="internal">Projet interne (ex. produit LaboGraphie)</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
             <div className="space-y-1.5">
               <Label>Titre du projet *</Label>
               <Input
@@ -315,18 +421,20 @@ export default function DashboardProjects() {
             </div>
             <div className="grid sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label>Nom du client *</Label>
+                <Label>{newProjectType === "internal" ? "Commanditaire / Pôle" : "Nom du client *"}</Label>
                 <Input
-                  required
+                  required={newProjectType === "client"}
+                  placeholder={newProjectType === "internal" ? "LaboGraphie (Interne)" : ""}
                   value={newClientName}
                   onChange={(e) => setNewClientName(e.target.value)}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label>Email du client *</Label>
+                <Label>{newProjectType === "internal" ? "Email de suivi" : "Email du client *"}</Label>
                 <Input
                   type="email"
-                  required
+                  required={newProjectType === "client"}
+                  placeholder={newProjectType === "internal" ? "interne@labographie.com" : ""}
                   value={newClientEmail}
                   onChange={(e) => setNewClientEmail(e.target.value)}
                 />
@@ -408,6 +516,44 @@ export default function DashboardProjects() {
                       value={editProgress}
                       onChange={(e) => setEditProgress(Number(e.target.value))}
                     />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label>Priorité</Label>
+                    <Select
+                      disabled={!canWrite}
+                      value={editPriority}
+                      onValueChange={(v) => setEditPriority(v as ProjectPriority)}
+                    >
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="low">Basse</SelectItem>
+                        <SelectItem value="medium">Moyenne</SelectItem>
+                        <SelectItem value="high">Haute</SelectItem>
+                        <SelectItem value="urgent">Urgente</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label>Responsable projet</Label>
+                    <Select
+                      disabled={!canWrite}
+                      value={editLeadId}
+                      onValueChange={setEditLeadId}
+                    >
+                      <SelectTrigger><SelectValue placeholder="Non défini" /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">Non défini</SelectItem>
+                        {teamMembers.map((m) => (
+                          <SelectItem key={m.user_id} value={m.user_id}>
+                            {m.full_name || m.email}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 
@@ -514,6 +660,114 @@ export default function DashboardProjects() {
                     </div>
                   )}
                 </div>
+
+                {/* Tâches liées au projet */}
+                {(() => {
+                  const linkedTasks = allTasks.filter((t) => t.project_id === selectedProject.id);
+                  const doneTasks = linkedTasks.filter((t) => t.status === "done").length;
+                  const computedProgress =
+                    linkedTasks.length > 0 ? Math.round((doneTasks / linkedTasks.length) * 100) : null;
+
+                  return (
+                    <div className="space-y-3 border-t pt-4">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        <Label className="flex items-center gap-2">
+                          Tâches du projet ({doneTasks}/{linkedTasks.length})
+                        </Label>
+                        <div className="flex items-center gap-1.5">
+                          {canWrite && computedProgress !== null && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 text-xs gap-1"
+                              onClick={() => setEditProgress(computedProgress)}
+                              title="Calculer le % d'avancement selon les tâches terminées"
+                            >
+                              <RefreshCw className="h-3 w-3" />
+                              Sync {computedProgress}%
+                            </Button>
+                          )}
+                          <Button type="button" variant="outline" size="sm" className="h-7 text-xs gap-1" asChild>
+                            <Link to={`/dashboard/tasks?project=${selectedProject.id}`}>
+                              <LayoutGrid className="h-3 w-3" />
+                              Kanban
+                            </Link>
+                          </Button>
+                        </div>
+                      </div>
+
+                      {linkedTasks.length === 0 ? (
+                        <p className="text-xs text-muted-foreground italic">
+                          Aucune tâche liée à ce projet pour le moment.
+                        </p>
+                      ) : (
+                        <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                          {linkedTasks.map((t) => (
+                            <div
+                              key={t.id}
+                              className="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-muted/40 border border-border/50"
+                            >
+                              <span
+                                className={`text-xs font-medium flex-1 ${
+                                  t.status === "done" ? "line-through text-muted-foreground" : ""
+                                }`}
+                              >
+                                {t.title}
+                              </span>
+                              <Select
+                                value={t.status}
+                                disabled={!canWriteTasks && t.assignee_id !== user?.id}
+                                onValueChange={(v) =>
+                                  updateTask.mutate({ id: t.id, status: v as TaskStatus, silent: true })
+                                }
+                              >
+                                <SelectTrigger className="h-7 w-[115px] text-[11px]">
+                                  <SelectValue />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  {TASK_STATUS_ORDER.map((s) => (
+                                    <SelectItem key={s} value={s} className="text-xs">
+                                      {TASK_STATUS_META[s].label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {canWriteTasks && (
+                        <div className="flex gap-2">
+                          <Input
+                            placeholder="Ajouter une tâche rapide..."
+                            value={quickTaskTitle}
+                            onChange={(e) => setQuickTaskTitle(e.target.value)}
+                          />
+                          <Button
+                            type="button"
+                            variant="outline"
+                            disabled={createTask.isPending || !quickTaskTitle.trim()}
+                            onClick={async () => {
+                              if (!quickTaskTitle.trim()) return;
+                              await createTask.mutateAsync({
+                                project_id: selectedProject.id,
+                                title: quickTaskTitle.trim(),
+                                status: "todo",
+                                priority: "medium",
+                                created_by: user?.id || null,
+                              });
+                              setQuickTaskTitle("");
+                            }}
+                          >
+                            Ajouter
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {canWrite && (
                   <div className="pt-4 border-t flex items-center justify-between gap-3">
