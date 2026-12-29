@@ -25,7 +25,7 @@ const FlipButton = ({
       <span className="block transition-transform text-center duration-300 group-hover:-translate-y-full text-secondary font-semibold">
         {children}
       </span>
-      <span className="text-center block transition-transform duration-300 group-hover:-translate-y-full text-secondary font-semibold">
+      <span aria-hidden="true" className="text-center block transition-transform duration-300 group-hover:-translate-y-full text-secondary font-semibold">
         {children}
       </span>
     </span>
@@ -297,8 +297,8 @@ const Pricing = () => {
 
       {/* Pricing Cards */}
       <section className="py-16 bg-background">
-        <div className="container-custom section-padding">
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="container-custom section-padding pt-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8 pt-4">
             {pricingPlans.map((plan, index) => (
               <PricingCard
                 key={`${activeTab}-${plan.name}`}

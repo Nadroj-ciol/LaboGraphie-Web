@@ -134,7 +134,7 @@ const Footer = () => {
       </div>
 
       {/* Bottom Section */}
-      <div className="border-t border-white/10 pt-8">
+      <div className="border-t border-white/10 pt-8 pb-4 md:pr-20">
         <div className="flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-white/40 text-sm">
             © {new Date().getFullYear()} LaboGraphie. {t("common.footer.copyright")}

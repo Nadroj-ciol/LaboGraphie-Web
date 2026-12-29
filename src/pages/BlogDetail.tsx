@@ -116,9 +116,8 @@ const BlogDetail = () => {
         </section>
       </FadeIn>
 
-      {/* Content Section */}
-      <FadeIn>
-        <section className="py-8 bg-background">
+      {/* Content Section - rendu immédiat sans FadeIn pour éviter tout vide blanc sur les longs articles */}
+      <section className="py-8 bg-background">
           <div className="container-custom section-padding">
             <div className="max-w-5xl mx-auto">
               {/* Intro Paragraph */}
@@ -259,7 +258,6 @@ const BlogDetail = () => {
             </div>
           </div>
         </section>
-      </FadeIn>
 
       {/* Related Blogs Section */}
       {relatedPosts.length > 0 && (
