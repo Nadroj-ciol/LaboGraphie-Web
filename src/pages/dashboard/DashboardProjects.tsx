@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SearchSuggestion, SmartSearchInput } from "@/components/ui/smart-search-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
@@ -162,6 +163,15 @@ export default function DashboardProjects() {
     });
   }, [projects, search, statusFilter, typeFilter]);
 
+  const projectSearchSuggestions = useMemo<SearchSuggestion[]>(() => {
+    return projects.map((p) => ({
+      value: p.title,
+      label: p.title,
+      category: PROJECT_STATUS_META[p.status]?.label || p.status,
+      sublabel: p.client_name,
+    }));
+  }, [projects]);
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     const resolvedClientName =
@@ -252,15 +262,14 @@ export default function DashboardProjects() {
 
       {/* Filtres */}
       <div className="flex flex-col sm:flex-row gap-4">
-        <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-          <Input
-            placeholder="Rechercher par titre de projet, nom ou email client..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-10"
-          />
-        </div>
+        <SmartSearchInput
+          value={search}
+          onChange={setSearch}
+          suggestions={projectSearchSuggestions}
+          placeholder="Rechercher par titre de projet, nom ou email client..."
+          emptySuggestionsLabel="Projets récents"
+          className="flex-1"
+        />
         <Select value={typeFilter} onValueChange={(v) => setTypeFilter(v as "all" | ProjectType)}>
           <SelectTrigger className="w-full sm:w-44">
             <SelectValue placeholder="Type" />

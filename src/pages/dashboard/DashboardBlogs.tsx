@@ -40,6 +40,14 @@ import { toast } from "sonner";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { BlogImageUpload } from "@/components/dashboard/BlogImageUpload";
+import { SearchSuggestion, SmartSearchInput } from "@/components/ui/smart-search-input";
+
+const computeReadingStats = (html: string) => {
+  const plain = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  const words = plain ? plain.split(" ").length : 0;
+  const minutes = Math.max(1, Math.ceil(words / 200));
+  return { words, label: `${minutes} min de lecture` };
+};
 
 const categories = [
   "Vie du Labo",
@@ -186,6 +194,17 @@ export default function DashboardBlogs() {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "");
   };
+
+  const blogSearchSuggestions = useMemo<SearchSuggestion[]>(() => {
+    return (blogs || []).map((b) => ({
+      value: b.title,
+      label: b.title,
+      category: b.category || "Article",
+      sublabel: b.excerpt || undefined,
+    }));
+  }, [blogs]);
+
+  const readingStats = useMemo(() => computeReadingStats(formData.content || ""), [formData.content]);
 
   const filteredBlogs = useMemo(() => {
     if (!blogs) return [];
@@ -365,9 +384,10 @@ export default function DashboardBlogs() {
                       <ReactQuill
                         theme="snow"
                         value={formData.content || ""}
-                        onChange={(value) =>
-                          setFormData({ ...formData, content: value })
-                        }
+                        onChange={(value) => {
+                          const { label } = computeReadingStats(value);
+                          setFormData((prev) => ({ ...prev, content: value, read_time: label }));
+                        }}
                         modules={modules}
                         formats={formats}
                         placeholder="Rédigez le contenu de votre article ici..."
@@ -413,14 +433,17 @@ export default function DashboardBlogs() {
                     </div>
 
                     <div>
-                      <Label htmlFor="read_time" className="text-xs text-muted-foreground mb-1 block">Temps de lecture</Label>
+                      <div className="flex items-center justify-between mb-1">
+                        <Label htmlFor="read_time" className="text-xs text-muted-foreground">Temps de lecture (calculé auto)</Label>
+                        <span className="text-[11px] text-primary font-medium">{readingStats.words} mots</span>
+                      </div>
                       <Input
                         id="read_time"
                         value={formData.read_time || ""}
                         onChange={(e) =>
                           setFormData({ ...formData, read_time: e.target.value })
                         }
-                        placeholder="ex: 5 min"
+                        placeholder="ex: 5 min de lecture"
                         className="bg-card text-sm"
                       />
                     </div>
@@ -488,15 +511,15 @@ export default function DashboardBlogs() {
         </CardHeader>
         <CardContent className="pt-6">
           <div className="flex flex-col sm:flex-row gap-4 mb-6">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Rechercher un article par titre ou extrait..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-9 bg-card"
-              />
-            </div>
+            <SmartSearchInput
+              value={searchQuery}
+              onChange={setSearchQuery}
+              suggestions={blogSearchSuggestions}
+              placeholder="Rechercher un article par titre ou extrait..."
+              emptySuggestionsLabel="Articles récents"
+              className="flex-1"
+              inputClassName="bg-card"
+            />
             <div className="w-full sm:w-64 relative">
               <Filter className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10 pointer-events-none" />
               <select

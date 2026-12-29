@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SearchSuggestion, SmartSearchInput } from "@/components/ui/smart-search-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
@@ -214,6 +215,22 @@ export default function DashboardTasks() {
     }
     return map;
   }, [teamMembers]);
+
+  const taskSearchSuggestions = useMemo<SearchSuggestion[]>(() => {
+    const fromTasks: SearchSuggestion[] = tasks.map((t) => ({
+      value: t.title,
+      label: t.title,
+      category: TASK_STATUS_META[t.status].label,
+      sublabel: t.project_id ? projectMap.get(t.project_id)?.title : "Tâche interne",
+    }));
+    const fromProjects: SearchSuggestion[] = projects.map((p) => ({
+      value: p.title,
+      label: p.title,
+      category: "Projet",
+      sublabel: p.client_name,
+    }));
+    return [...fromTasks, ...fromProjects];
+  }, [tasks, projects, projectMap]);
 
   const canModifyTask = (task: ProjectTask) => {
     return canWrite || (Boolean(user?.id) && task.assignee_id === user?.id);
@@ -463,15 +480,14 @@ export default function DashboardTasks() {
 
       {/* Filters bar */}
       <div className="flex flex-col md:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
-          <Input
-            placeholder="Rechercher une tâche, une description ou un projet..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
-          />
-        </div>
+        <SmartSearchInput
+          value={search}
+          onChange={setSearch}
+          suggestions={taskSearchSuggestions}
+          placeholder="Rechercher une tâche, une description ou un projet..."
+          emptySuggestionsLabel="Tâches & projets récents"
+          className="flex-1"
+        />
 
         <Select value={projectFilter} onValueChange={setProjectFilter}>
           <SelectTrigger className="w-full md:w-[220px]">

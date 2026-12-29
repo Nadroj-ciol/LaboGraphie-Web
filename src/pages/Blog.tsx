@@ -10,6 +10,7 @@ import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
 import { ShareMenu } from "@/components/ShareMenu";
+import { SearchSuggestion, SmartSearchInput } from "@/components/ui/smart-search-input";
 
 // Les catégories sont un champ texte libre saisi par l'admin en base
 // (contenu non traduit, cf. décision de scope) : seuls les 3 filtres
@@ -27,6 +28,7 @@ const Blog = () => {
   usePageTitle(t("common.nav.blog", "Blog"));
   const dateLocale = i18n.language === "en" ? "en-US" : "fr-FR";
   const [activeCategory, setActiveCategory] = useState("Tous");
+  const [searchQuery, setSearchQuery] = useState("");
   const { data: blogs, isLoading } = usePublishedBlogs();
 
   const categories = useMemo(() => {
@@ -36,20 +38,45 @@ const Blog = () => {
     return [...STATIC_FILTERS, ...dynamicCats];
   }, [blogs]);
 
+  const searchSuggestions = useMemo<SearchSuggestion[]>(() => {
+    if (!blogs) return [];
+    const articleItems: SearchSuggestion[] = blogs.map((b) => ({
+      value: b.title,
+      label: b.title,
+      category: b.category || "Article",
+      sublabel: b.excerpt || undefined,
+    }));
+    const catItems: SearchSuggestion[] = categories
+      .filter((c) => !STATIC_FILTERS.includes(c))
+      .map((c) => ({
+        value: c,
+        label: c,
+        category: "Catégorie",
+      }));
+    return [...articleItems, ...catItems];
+  }, [blogs, categories]);
+
   const featuredPost = useMemo(() => {
     return blogs?.find((b) => b.is_featured) || blogs?.[0];
   }, [blogs]);
 
   const filteredBlogs = useMemo(() => {
     if (!blogs) return [];
-    if (activeCategory === "Tous" || activeCategory === "Récents") {
-      return blogs;
-    }
+    let base = blogs;
     if (activeCategory === "Populaires") {
-      return blogs.slice(0, 6);
+      base = blogs.slice(0, 6);
+    } else if (activeCategory !== "Tous" && activeCategory !== "Récents") {
+      base = blogs.filter((b) => b.category === activeCategory);
     }
-    return blogs.filter((b) => b.category === activeCategory);
-  }, [blogs, activeCategory]);
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter(
+      (b) =>
+        b.title.toLowerCase().includes(q) ||
+        (b.excerpt || "").toLowerCase().includes(q) ||
+        (b.category || "").toLowerCase().includes(q),
+    );
+  }, [blogs, activeCategory, searchQuery]);
 
   if (isLoading) {
     return (
@@ -115,7 +142,19 @@ const Blog = () => {
     <FadeIn>
       <section className="py-16 bg-background">
         <div className="container-custom section-padding">
-          <h2 className="text-primary text-center mb-8">{t("blog.list.allArticles")}</h2>
+          <h2 className="text-primary text-center mb-6">{t("blog.list.allArticles")}</h2>
+
+          {/* Barre de recherche avec auto-complétion & suggestions */}
+          <div className="max-w-xl mx-auto mb-8">
+            <SmartSearchInput
+              value={searchQuery}
+              onChange={setSearchQuery}
+              suggestions={searchSuggestions}
+              placeholder={i18n.language === "en" ? "Search an article, topic or category..." : "Rechercher un article, un sujet ou une catégorie..."}
+              emptySuggestionsLabel={i18n.language === "en" ? "Suggested articles" : "Articles & sujets suggérés"}
+              inputClassName="h-11 rounded-full bg-muted/40 border-border/80"
+            />
+          </div>
 
           {/* Filter Tabs */}
           <div className="flex flex-wrap justify-center gap-3 mb-12">
