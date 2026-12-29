@@ -67,6 +67,7 @@ const Blog = () => {
 
   return <div className="min-h-screen bg-background">
     <Header />
+    <main>
 
     {/* Hero Section */}
     <FadeIn>
@@ -176,6 +177,7 @@ const Blog = () => {
     <FadeIn>
       <CTA />
     </FadeIn>
+    </main>
     <Footer />
   </div>;
 };

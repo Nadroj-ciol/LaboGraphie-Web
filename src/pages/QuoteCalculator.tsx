@@ -17,7 +17,7 @@ import { services } from "@/data/services";
 import { useAuth } from "@/hooks/useAuth";
 import { useUserProfile } from "@/hooks/useUserProfile";
 import { useCreateQuoteRequest } from "@/hooks/useQuoteRequests";
-import { Calendar, Calculator, Check, Clock, DollarSign, Phone, Wrench, Globe } from "lucide-react";
+import { Briefcase, Calendar, Calculator, Check, Clock, DollarSign, Phone, Globe } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { LocalizedLink as Link } from "@/components/LocalizedLink";
@@ -410,18 +410,18 @@ const QuoteCalculator = () => {
             {/* Estimate Display */}
             <FadeIn delay={100}>
               <div className="lg:sticky lg:top-32 space-y-6">
-                <div className="bg-primary rounded-2xl p-8 text-primary-foreground">
+                <div className="bg-surface-dark border border-white/10 rounded-2xl p-8 text-white">
                   <div className="flex items-center gap-3 mb-6">
                     <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center">
-                      <DollarSign className="w-6 h-6" />
+                      <DollarSign className="w-6 h-6 text-accent" />
                     </div>
-                    <h2 className="text-2xl font-bold">{t("quote.estimateTitle")}</h2>
+                    <h2 className="text-2xl font-bold text-white">{t("quote.estimateTitle")}</h2>
                   </div>
 
                   {service ? (
                     <div className="space-y-6">
                       <div>
-                        <p className="text-primary-foreground/70 mb-2">{t("quote.priceRangeLabel")}</p>
+                        <p className="text-white/75 mb-2">{t("quote.priceRangeLabel")}</p>
                         <p className="text-3xl lg:text-4xl font-bold text-white">
                           {formatCurrency(estimate.min, currency, exchangeRates)} - {formatCurrency(estimate.max, currency, exchangeRates)}
                         </p>
@@ -429,10 +429,10 @@ const QuoteCalculator = () => {
 
                       <div className="border-t border-white/20 pt-6 space-y-4">
                         <div className="flex items-center gap-3">
-                          <Wrench className="w-5 h-5 text-accent shrink-0" />
+                          <Briefcase className="w-5 h-5 text-accent shrink-0" />
                           <div>
                             <p className="font-medium text-white">{t(`services.items.${service.slug}.title`)}</p>
-                            <p className="text-sm text-primary-foreground/70">
+                            <p className="text-sm text-white/75">
                               {complexityTexts[complexity]?.label}
                             </p>
                           </div>
@@ -459,15 +459,15 @@ const QuoteCalculator = () => {
                         >
                           {isSubmitting ? t("quote.sending") : t("quote.requestOfficialQuote")}
                         </Button>
-                        <p className="text-center text-sm text-primary-foreground/60 mt-3">
+                        <p className="text-center text-sm text-white/70 mt-3">
                           {t("quote.disclaimer")}
                         </p>
                       </div>
                     </div>
                   ) : (
                     <div className="text-center py-12">
-                      <Calculator className="w-16 h-16 mx-auto mb-4 text-primary-foreground/30" />
-                      <p className="text-xl font-medium text-primary-foreground/70">
+                      <Calculator className="w-16 h-16 mx-auto mb-4 text-white/40" />
+                      <p className="text-xl font-medium text-white/80">
                         {t("quote.selectServicePrompt")}
                       </p>
                     </div>

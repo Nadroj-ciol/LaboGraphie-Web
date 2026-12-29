@@ -140,7 +140,7 @@ const FlipButton = ({
       <span className="block transition-transform duration-300 group-hover:-translate-y-full text-primary font-semibold">
         {children}
       </span>
-      <span className="absolute top-full left-0 block transition-transform duration-300 group-hover:-translate-y-full text-primary font-semibold">
+      <span aria-hidden="true" className="absolute top-full left-0 block transition-transform duration-300 group-hover:-translate-y-full text-primary font-semibold">
         {children}
       </span>
     </span>

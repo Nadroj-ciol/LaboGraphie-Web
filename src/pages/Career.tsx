@@ -202,16 +202,30 @@ const Career = () => {
     );
   }
 
-  if (!job) {
+  if (!job || isSpontaneousMode) {
     return (
       <div className="min-h-screen bg-background">
         <Header />
         <main className="container-custom mx-auto section-padding py-32">
           <div className="max-w-2xl mx-auto">
             <div className="text-center mb-10">
-              <h1 className="text-4xl font-bold text-foreground mb-4">{t("career.noOpeningTitle")}</h1>
+              {job && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="mb-4 text-primary"
+                  onClick={() => setIsSpontaneousMode(false)}
+                >
+                  &larr; Retour aux offres ouvertes
+                </Button>
+              )}
+              <h1 className="text-4xl font-bold text-foreground mb-4">
+                {job ? "Candidature spontanée" : t("career.noOpeningTitle")}
+              </h1>
               <p className="text-muted-foreground">
-                {t("career.noOpeningDescription")} Vous pouvez toutefois nous envoyer une <strong>candidature spontanée</strong> ci-dessous.
+                {job
+                  ? "Aucun poste ouvert ne correspond exactement à votre profil ? Envoyez-nous votre candidature spontanée."
+                  : `${t("career.noOpeningDescription")} Vous pouvez toutefois nous envoyer une candidature spontanée ci-dessous.`}
               </p>
             </div>
             <form onSubmit={handleSubmit} className="bg-card border border-border rounded-3xl p-8 space-y-5 shadow-sm">
@@ -304,15 +318,26 @@ const Career = () => {
             <p className="text-muted-foreground max-w-2xl mx-auto mb-6">
               {t("career.intro")}
             </p>
-            {otherJobs.length > 0 && (
-              <a
-                href="#openings"
-                className="inline-flex items-center gap-2 text-secondary font-bold hover:underline"
+            <div className="flex flex-wrap items-center justify-center gap-4">
+              {otherJobs.length > 0 && (
+                <a
+                  href="#openings"
+                  className="inline-flex items-center gap-2 text-secondary font-bold hover:underline"
+                >
+                  {t("career.seeAllPositions")}
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+              )}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="rounded-full"
+                onClick={() => setIsSpontaneousMode(true)}
               >
-                {t("career.seeAllPositions")}
-                <ArrowUpRight className="w-4 h-4" />
-              </a>
-            )}
+                Envoyer une candidature spontanée
+              </Button>
+            </div>
           </FadeIn>
         </div>
       </section>
