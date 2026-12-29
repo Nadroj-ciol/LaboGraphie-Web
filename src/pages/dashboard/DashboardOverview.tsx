@@ -2,7 +2,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useAuth } from "@/hooks/useAuth";
 import { useAllBlogs } from "@/hooks/useBlogs";
 import { useAllContacts } from "@/hooks/useContacts";
-import { useJobApplications } from "@/hooks/useJobApplications";
+import { useJobApplications, useUserJobApplications } from "@/hooks/useJobApplications";
+import { useUserProjects } from "@/hooks/useProjects";
 import { useAllQuoteRequests, useUserQuoteRequests } from "@/hooks/useQuoteRequests";
 import { useServiceInquiries, useUserServiceInquiries } from "@/hooks/useServiceInquiries";
 import { useExchangeRates, DEFAULT_EXCHANGE_RATES } from "@/hooks/usePricing";
@@ -235,22 +236,47 @@ function UserOverview() {
   const { user } = useAuth();
   const { data: userQuotes } = useUserQuoteRequests(user?.id);
   const { data: userInquiries } = useUserServiceInquiries(user?.id);
+  const { data: userProjects } = useUserProjects(user?.id, user?.email);
+  const { data: userApplications } = useUserJobApplications(user?.id, user?.email);
 
   const totalQuotes = userQuotes?.length || 0;
   const pendingQuotes = userQuotes?.filter(q => q.status === "pending").length || 0;
   const totalInquiries = userInquiries?.length || 0;
   const openInquiries = userInquiries?.filter(i => i.status === "new" || i.status === "contacted").length || 0;
+  const totalProjects = userProjects?.length || 0;
+  const activeProjects = userProjects?.filter(p => p.status !== "delivered").length || 0;
+  const totalApplications = userApplications?.length || 0;
 
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold text-primary">Mon tableau de bord</h1>
         <p className="text-foreground mt-1">
-          Consultez votre activité et gérez votre compte
+          Suivez vos projets, devis, demandes et candidatures en temps réel
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Link to="/dashboard/my-projects" className="block">
+          <Card className="group bg-card border-0 shadow-[0_2px_10px_rgba(0,0,0,0.02)] rounded-2xl hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1 transition-all duration-300 h-full cursor-pointer">
+            <CardHeader className="flex flex-row items-center justify-between pb-4">
+              <CardTitle className="text-sm font-medium text-muted-foreground">
+                Mes projets
+              </CardTitle>
+              <div className="h-10 w-10 rounded-xl bg-muted/30 flex items-center justify-center text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors duration-300">
+                <FileText className="h-5 w-5" />
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{totalProjects}</div>
+              <p className="text-xs text-muted-foreground mt-1">
+                {totalProjects === 0
+                  ? "Aucun projet en cours"
+                  : `${activeProjects} en cours de réalisation`}
+              </p>
+            </CardContent>
+          </Card>
+        </Link>
         <Link to="/dashboard/my-quotes" className="block">
           <Card className="group bg-card border-0 shadow-[0_2px_10px_rgba(0,0,0,0.02)] rounded-2xl hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1 transition-all duration-300 h-full cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between pb-4">
@@ -297,20 +323,22 @@ function UserOverview() {
           </Card>
         </Link>
 
-        <Link to="/dashboard/profile" className="block">
+        <Link to="/dashboard/my-applications" className="block">
           <Card className="group bg-card border-0 shadow-[0_2px_10px_rgba(0,0,0,0.02)] rounded-2xl hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:-translate-y-1 transition-all duration-300 h-full cursor-pointer">
             <CardHeader className="flex flex-row items-center justify-between pb-4">
               <CardTitle className="text-sm font-medium text-muted-foreground">
-                Statut du compte
+                Mes candidatures
               </CardTitle>
-              <div className="h-10 w-10 rounded-xl bg-muted/30 flex items-center justify-center text-green-500 group-hover:bg-green-100 transition-colors duration-300">
+              <div className="h-10 w-10 rounded-xl bg-muted/30 flex items-center justify-center text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary transition-colors duration-300">
                 <Users className="h-5 w-5" />
               </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-green-600">Actif</div>
+              <div className="text-2xl font-bold">{totalApplications}</div>
               <p className="text-xs text-muted-foreground mt-1">
-                Votre compte est en règle · Gérer mon profil
+                {totalApplications === 0
+                  ? "Aucune candidature envoyée"
+                  : `${totalApplications} candidature${totalApplications > 1 ? "s" : ""} suivie${totalApplications > 1 ? "s" : ""}`}
               </p>
             </CardContent>
           </Card>
