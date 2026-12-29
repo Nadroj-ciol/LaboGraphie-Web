@@ -425,7 +425,7 @@ VALUES
 <p>Chez LaboGraphie, nous concevons l''IA comme un levier de confort pour les équipes, jamais comme une boîte noire incontrôlable. Chaque automatisation critique comporte un point de validation humaine, des journaux d''exécution clairs et une estimation précise du coût mensuel en API.</p>
 
 <p>Vous souhaitez identifier un premier processus simple et rentable à automatiser dans votre structure ? Parlons-en autour d''un diagnostic rapide.</p>',
-  'https://labographie-web.vercel.app/blog/tech-ai-agents-pme-2026.jpg',
+  'https://labographie-web.vercel.app/blog/tech-ai-agents-workflow-v2.jpg',
   'Intelligence Artificielle',
   '5 min de lecture',
   false,
@@ -485,7 +485,7 @@ VALUES
 
 <h2>Par où commencer sans exploser son budget ?</h2>
 <p>Commencez par un audit rapide des accès, séparez les rôles (administrateurs, membres d''équipe, clients), activez la 2FA partout et mettez en place une sauvegarde externe chiffrée selon la règle 3-2-1. La sécurité n''est pas un produit magique : c''est une discipline simple mais régulière.</p>',
-  'https://labographie-web.vercel.app/blog/tech-cybersecurite-pme-2026.jpg',
+  'https://labographie-web.vercel.app/blog/tech-cybersecurite-console-v2.jpg',
   'Cybersécurité',
   '4 min de lecture',
   false,
