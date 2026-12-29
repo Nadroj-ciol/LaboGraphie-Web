@@ -177,7 +177,33 @@ export default function DashboardTeam() {
   };
 
   const handleTogglePermission = (key: PermissionKey, checked: boolean) => {
-    setEditPermissions((prev) => ({ ...prev, [key]: checked }));
+    const WRITE_TO_READ: Partial<Record<PermissionKey, PermissionKey>> = {
+      quotes_write: "quotes_read",
+      inquiries_write: "inquiries_read",
+      projects_write: "projects_read",
+      careers_write: "careers_read",
+      applications_write: "applications_read",
+    };
+    const READ_TO_WRITE: Partial<Record<PermissionKey, PermissionKey>> = {
+      quotes_read: "quotes_write",
+      inquiries_read: "inquiries_write",
+      projects_read: "projects_write",
+      careers_read: "careers_write",
+      applications_read: "applications_write",
+    };
+
+    setEditPermissions((prev) => {
+      const next: UserPermissions = { ...prev, [key]: checked };
+      // Activer l'écriture active automatiquement la lecture correspondante
+      if (checked && WRITE_TO_READ[key]) {
+        next[WRITE_TO_READ[key]!] = true;
+      }
+      // Désactiver la lecture désactive automatiquement l'écriture correspondante
+      if (!checked && READ_TO_WRITE[key]) {
+        next[READ_TO_WRITE[key]!] = false;
+      }
+      return next;
+    });
   };
 
   const handleSave = async () => {
