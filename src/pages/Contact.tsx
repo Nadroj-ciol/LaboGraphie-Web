@@ -29,6 +29,8 @@ import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import type { QuoteData } from "./QuoteCalculator";
 
+const EMAIL_DOMAINS = ["gmail.com", "yahoo.fr", "outlook.com", "icloud.com", "labographie.com"];
+
 const Contact = () => {
   const { t } = useTranslation();
   const location = useLocation();
@@ -76,8 +78,6 @@ const Contact = () => {
   });
   const [touched, setTouched] = useState<Record<string, boolean>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const EMAIL_DOMAINS = ["gmail.com", "yahoo.fr", "outlook.com", "icloud.com", "labographie.com"];
 
   const fieldErrors = useMemo(() => {
     const errs: { fullName?: string; phone?: string; email?: string } = {};
