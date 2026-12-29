@@ -133,8 +133,9 @@ function AdminOverview() {
         ))}
       </div>
 
-      {/* Recent Activity */}
+      {/* Recent Activity - filtré selon les permissions actives */}
       <div className="grid gap-6 md:grid-cols-2">
+        {hasPermission("contacts") && (
         <Card className="bg-card border-0 shadow-[0_2px_10px_rgba(0,0,0,0.02)] rounded-2xl overflow-hidden">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -169,7 +170,9 @@ function AdminOverview() {
             </div>
           </CardContent>
         </Card>
+        )}
 
+        {hasPermission("quotes_read") && (
         <Card className="bg-card border-0 shadow-[0_2px_10px_rgba(0,0,0,0.02)] rounded-2xl overflow-hidden">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -204,7 +207,9 @@ function AdminOverview() {
             </div>
           </CardContent>
         </Card>
+        )}
 
+        {hasPermission("applications_read") && (
         <Card className="bg-card border-0 shadow-[0_2px_10px_rgba(0,0,0,0.02)] rounded-2xl overflow-hidden">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -256,6 +261,7 @@ function AdminOverview() {
             </div>
           </CardContent>
         </Card>
+        )}
       </div>
     </div>
   );
@@ -415,13 +421,53 @@ function UserOverview() {
   );
 }
 
+function TeamWelcomeView() {
+  const { hasPermission } = useAuth();
+  const quickLinks: Array<{ title: string; description: string; to: string; perm: PermissionKey; icon: React.ComponentType<{ className?: string }> }> = [
+    { title: "Articles & Blog", description: "Rédiger et publier des articles", to: "/dashboard/blogs", perm: "blogs", icon: FileText },
+    { title: "Messages", description: "Consulter les messages entrants", to: "/dashboard/contacts", perm: "contacts", icon: Mail },
+    { title: "Projets clients", description: "Suivre l'avancement des projets", to: "/dashboard/projects", perm: "projects_read", icon: FolderKanban },
+    { title: "Devis", description: "Consulter les demandes de devis", to: "/dashboard/quotes", perm: "quotes_read", icon: DollarSign },
+    { title: "Candidatures", description: "Consulter les candidatures", to: "/dashboard/applications", perm: "applications_read", icon: Briefcase },
+  ];
+  const allowed = quickLinks.filter((l) => hasPermission(l.perm));
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold text-primary">Espace Équipe LaboGraphie</h1>
+        <p className="text-muted-foreground mt-1">
+          Accédez rapidement aux modules activés pour votre compte.
+        </p>
+      </div>
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {allowed.map((item) => (
+          <Link key={item.to} to={item.to} className="block">
+            <Card className="group bg-card border border-border rounded-2xl hover:border-primary/40 hover:-translate-y-1 transition-all duration-300 h-full">
+              <CardHeader className="flex flex-row items-center gap-3 pb-2">
+                <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center">
+                  <item.icon className="h-5 w-5" />
+                </div>
+                <CardTitle className="text-base">{item.title}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm text-muted-foreground">{item.description}</p>
+              </CardContent>
+            </Card>
+          </Link>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function DashboardOverview() {
-  const { hasPermission, loading } = useAuth();
+  const { isTeamMember, hasPermission, loading } = useAuth();
   const canViewTeamOverview = hasPermission("overview");
 
   return (
     <>
-      {!loading && (canViewTeamOverview ? <AdminOverview /> : <UserOverview />)}
+      {!loading && (canViewTeamOverview ? <AdminOverview /> : isTeamMember ? <TeamWelcomeView /> : <UserOverview />)}
     </>
   );
 }

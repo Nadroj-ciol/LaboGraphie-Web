@@ -51,7 +51,7 @@ const QuoteCalculator = () => {
   const { t } = useTranslation();
   usePageTitle(t("quote.heroTitle", "Calculateur de devis"));
   const navigate = useLocalizedNavigate();
-  const { user, isAdmin } = useAuth();
+  const { user, hasPermission } = useAuth();
   const { data: profile } = useUserProfile(user?.id);
   const createQuoteMutation = useCreateQuoteRequest();
 
@@ -154,7 +154,7 @@ const QuoteCalculator = () => {
         });
 
         toast.success(t("quote.successSubmit"));
-        navigate(isAdmin ? "/dashboard/quotes" : "/dashboard/my-quotes");
+        navigate(hasPermission("quotes_read") ? "/dashboard/quotes" : "/dashboard/my-quotes");
       } catch (error) {
         console.error("Error creating quote:", error);
         toast.error(t("quote.errorSubmit"));
